@@ -1,0 +1,3482 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#06040F">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="श्री यंत्र जाप">
+  <title>Sri Yantra · दिव्य जाप माला व ध्यान</title>
+<link id="pwaIconLink" rel="icon" type="image/svg+xml" href="">
+  <link id="appleIconLink" rel="apple-touch-icon" href="">
+  <link id="pwaManifestLink" rel="manifest" href="">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --gold: #F0D78C;
+      --saffron: #E8A23A;
+      --deep-gold: #C9922A;
+      --text: #F8F1E3;
+      --muted: #A89880;
+      --bg: #06040F;
+      --panel: rgba(12, 9, 26, 0.94);
+      --border: rgba(240, 215, 140, 0.24);
+    }
+    html, body {
+      width: 100%; height: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 42%, #180E32 0%, #0A0618 52%, #06040F 100%);
+      overflow: hidden;
+      font-family: 'Nirmala UI', 'Noto Sans Devanagari', 'Mangal', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      user-select: none;
+      -webkit-user-select: none;
+      overscroll-behavior: none;
+    }
+    canvas#yantraCanvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .ui {
+      position: relative; z-index: 10;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      display: flex; flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .ui > * { pointer-events: auto; }
+
+    .divine-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 12px 16px 4px;
+      gap: 6px;
+    }
+    .divine-stats {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .divine-mantra-box {
+      margin-top: 4px;
+      padding: 10px 22px 12px;
+      border-radius: 26px;
+      background: radial-gradient(ellipse at center, rgba(232, 162, 58, 0.16) 0%, rgba(16, 10, 34, 0.62) 72%, rgba(6, 4, 15, 0.2) 100%);
+      border: 1px solid rgba(240, 215, 140, 0.34);
+      box-shadow: 0 0 36px rgba(232, 162, 58, 0.18), inset 0 0 24px rgba(240, 215, 140, 0.08);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      max-width: 720px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .divine-mantra-box:hover {
+      border-color: rgba(240, 215, 140, 0.65);
+      box-shadow: 0 0 46px rgba(232, 162, 58, 0.28), inset 0 0 28px rgba(240, 215, 140, 0.14);
+    }
+    .divine-ornament {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--saffron);
+      text-transform: uppercase;
+      margin-bottom: 3px;
+      opacity: 0.92;
+    }
+    .live-badge {
+      display: none;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 14px;
+      border-radius: 20px;
+      background: rgba(185, 28, 28, 0.22);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #FECACA;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #EF4444;
+      box-shadow: 0 0 10px #EF4444;
+      animation: livePulse 1.4s ease-in-out infinite;
+    }
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+    .live-audio-btn {
+      display: none;
+      margin-top: 4px;
+      padding: 6px 14px;
+      border-radius: 18px;
+      border: 1px solid rgba(240, 215, 140, 0.5);
+      background: rgba(232, 162, 58, 0.24);
+      color: #FFF3C4;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    body.live-mode .divine-stats,
+    body.live-mode .bottom-dock,
+    body.live-mode #hintText,
+    body.live-mode .count-big {
+      display: none !important;
+    }
+    body.live-mode .live-badge {
+      display: inline-flex;
+    }
+    body.live-mode .divine-header {
+      padding-top: 18px;
+    }
+    .bottom-dock {
+      padding: 6px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .bottom-secondary {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 12px 14px 0;
+    }
+    .top-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      background: rgba(8, 6, 18, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(240, 215, 140, 0.2);
+      padding: 6px 12px;
+      border-radius: 22px;
+      font-size: 12.5px;
+      color: var(--muted);
+      letter-spacing: 0.3px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .pill strong { color: var(--gold); font-weight: 600; }
+    .pill-btn {
+      cursor: pointer;
+      color: var(--text);
+      border-color: rgba(232, 162, 58, 0.42);
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+    .pill-btn:hover, .pill-btn:active {
+      background: rgba(232, 162, 58, 0.22);
+      border-color: rgba(240, 215, 140, 0.7);
+      transform: translateY(-1px);
+    }
+    .status-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #4ADE80;
+      box-shadow: 0 0 8px #4ADE80;
+      display: inline-block;
+    }
+    .status-dot.offline {
+      background: #F0D78C;
+      box-shadow: 0 0 8px #F0D78C;
+    }
+
+    .center-info {
+      flex: 1;
+      display: flex; flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 0 18px 10px;
+      pointer-events: none;
+      text-align: center;
+    }
+    .mantra-tag {
+      font-size: 11.5px;
+      color: var(--saffron);
+      background: rgba(232, 162, 58, 0.15);
+      border: 1px solid rgba(232, 162, 58, 0.36);
+      padding: 4px 13px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      letter-spacing: 0.3px;
+      pointer-events: auto;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .mantra {
+      font-family: 'Noto Serif Devanagari', 'Nirmala UI', 'Mangal', Georgia, serif;
+      font-size: clamp(20px, 4.2vw, 29px);
+      line-height: 1.38;
+      max-width: 680px;
+      color: var(--gold);
+      text-shadow: 0 0 42px rgba(240, 215, 140, 0.55);
+      letter-spacing: 1px;
+      transition: all 0.35s cubic-bezier(0.34, 1.4, 0.64, 1);
+      margin-bottom: 6px;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .mantra.flash {
+      color: #FFFDF5;
+      text-shadow: 0 0 80px rgba(255, 230, 160, 0.98);
+      transform: scale(1.06);
+    }
+    .breath-hud {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: rgba(12, 9, 26, 0.84);
+      border: 1px solid rgba(240, 215, 140, 0.34);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      color: var(--gold);
+      margin-bottom: 6px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .breath-hud.show { display: inline-flex; }
+    .pulse-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #F43F5E;
+      box-shadow: 0 0 10px #F43F5E;
+      display: inline-block;
+      transition: transform 0.12s ease;
+    }
+    .pulse-dot.beat { transform: scale(1.65); }
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    @media (max-width: 440px) { .mode-grid { grid-template-columns: 1fr; } }
+    .mode-card {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(240, 215, 140, 0.16);
+      border-radius: 14px;
+      padding: 10px 12px;
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.18s;
+    }
+    .mode-card.active {
+      border-color: var(--saffron);
+      background: rgba(232, 162, 58, 0.18);
+      box-shadow: 0 0 14px rgba(232, 162, 58, 0.18);
+    }
+    .mode-card .mc-title { font-size: 13.5px; font-weight: 600; color: var(--gold); }
+    .mode-card .mc-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .hint {
+      pointer-events: auto;
+      cursor: pointer;
+      font-size: 11.5px;
+      color: rgba(200, 184, 158, 0.78);
+      margin-bottom: 4px;
+      letter-spacing: 0.3px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.34s ease, transform 0.34s ease;
+    }
+    .hint.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .bottom {
+      padding: 2px 12px 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      opacity: 0;
+      transform: translateY(18px) scale(0.95);
+      pointer-events: none;
+      transition: opacity 0.34s ease, transform 0.34s cubic-bezier(0.34, 1.3, 0.64, 1);
+    }
+    .bottom.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .btn {
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      background: rgba(12, 10, 22, 0.82);
+      border: 1px solid rgba(240, 215, 140, 0.22);
+      color: var(--text);
+      font-size: 17px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .btn:active { transform: scale(0.9); }
+    .btn.on {
+      background: rgba(232, 162, 58, 0.22);
+      border-color: rgba(232, 162, 58, 0.65);
+      color: var(--saffron);
+      box-shadow: 0 0 16px rgba(232, 162, 58, 0.25);
+    }
+    .btn.main {
+      width: 72px; height: 72px;
+      background: linear-gradient(145deg, #F0B44C 0%, #C47A1E 100%);
+      border: none;
+      color: #1C1208;
+      font-size: 28px;
+      box-shadow: 0 8px 36px rgba(232, 162, 58, 0.5);
+    }
+    .btn.main:active {
+      transform: scale(0.93);
+      box-shadow: 0 4px 20px rgba(232, 162, 58, 0.38);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 118px; left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: rgba(10, 8, 20, 0.95);
+      padding: 10px 22px;
+      border-radius: 26px;
+      font-size: 13px;
+      color: var(--gold);
+      border: 1px solid rgba(240, 215, 140, 0.3);
+      opacity: 0;
+      transition: all 0.32s cubic-bezier(0.34, 1.3, 0.64, 1);
+      pointer-events: none;
+      z-index: 40;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .count-big {
+      position: fixed;
+      bottom: 108px; left: 50%;
+      transform: translateX(-50%);
+      z-index: 8;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s, transform 0.25s;
+    }
+    .count-big.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+    .count-big .num {
+      font-size: 40px;
+      font-weight: 700;
+      color: #FFFDF8;
+      text-shadow: 0 0 36px rgba(232, 162, 58, 0.95);
+      line-height: 1;
+    }
+    .count-big .lbl {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 1.2px;
+      margin-top: 5px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(3, 2, 8, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+      color: var(--text);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(240, 215, 140, 0.14);
+      padding-bottom: 10px;
+    }
+    .modal-head h2 {
+      font-size: 17px;
+      color: var(--gold);
+      font-weight: 600;
+    }
+    .close-btn {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(240, 215, 140, 0.22);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 480px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(240, 215, 140, 0.14);
+      border-radius: 14px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .stat-box .val {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .stat-box .lbl {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* 28-Day Sadhana Calendar Heatmap */
+    .cal-section {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(240, 215, 140, 0.14);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .cal-header span.sub {
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+    .cal-cell {
+      border-radius: 8px;
+      padding: 5px 2px;
+      text-align: center;
+      font-size: 10.5px;
+      border: 1px solid rgba(240, 215, 140, 0.12);
+      background: rgba(255, 255, 255, 0.025);
+      color: var(--muted);
+      line-height: 1.25;
+    }
+    .cal-cell .d-num { font-weight: 600; display: block; font-size: 11px; }
+    .cal-cell .d-cnt { font-size: 9.5px; opacity: 0.85; }
+    .cal-cell.lvl-1 {
+      background: rgba(232, 162, 58, 0.16);
+      border-color: rgba(232, 162, 58, 0.35);
+      color: var(--gold);
+    }
+    .cal-cell.lvl-2 {
+      background: rgba(232, 162, 58, 0.32);
+      border-color: rgba(240, 215, 140, 0.55);
+      color: #FFF6DC;
+    }
+    .cal-cell.lvl-3 {
+      background: linear-gradient(145deg, rgba(240, 180, 76, 0.58), rgba(196, 122, 30, 0.58));
+      border-color: var(--gold);
+      color: #FFFDF8;
+      box-shadow: 0 0 10px rgba(232, 162, 58, 0.25);
+    }
+    .cal-cell {
+      cursor: pointer;
+      transition: transform 0.14s, border-color 0.14s;
+    }
+    .cal-cell:hover {
+      transform: translateY(-1px);
+      border-color: rgba(240, 215, 140, 0.55);
+    }
+    .cal-cell.today {
+      outline: 1.5px solid #4ADE80;
+      outline-offset: 1px;
+    }
+    .cal-cell.selected-day {
+      box-shadow: 0 0 0 2px #F0D78C, 0 0 12px rgba(240, 215, 140, 0.45);
+    }
+    .date-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .date-input {
+      background: rgba(6, 4, 15, 0.85);
+      border: 1px solid rgba(240, 215, 140, 0.28);
+      border-radius: 10px;
+      padding: 4px 8px;
+      color: var(--gold);
+      font-family: inherit;
+      font-size: 12px;
+      color-scheme: dark;
+    }
+
+    .mantra-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+      max-height: 30vh;
+    }
+    .mantra-item {
+      width: 100%;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(240, 215, 140, 0.14);
+      border-radius: 14px;
+      padding: 10px 13px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.18s;
+      font-family: inherit;
+    }
+    .mantra-item:hover {
+      border-color: rgba(240, 215, 140, 0.45);
+      background: rgba(232, 162, 58, 0.1);
+    }
+    .mantra-item.active {
+      border-color: var(--saffron);
+      background: rgba(232, 162, 58, 0.18);
+      box-shadow: 0 0 18px rgba(232, 162, 58, 0.18);
+    }
+    .mantra-item .m-title {
+      font-size: 15px;
+      color: var(--gold);
+      margin-bottom: 2px;
+      line-height: 1.35;
+      font-weight: 600;
+    }
+    .mantra-item .m-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .mantra-item .m-badge {
+      font-size: 11.5px;
+      color: var(--gold);
+      background: rgba(6, 4, 15, 0.72);
+      border: 1px solid rgba(240, 215, 140, 0.2);
+      padding: 4px 9px;
+      border-radius: 12px;
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    .custom-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .custom-input {
+      flex: 1;
+      background: rgba(6, 4, 15, 0.82);
+      border: 1px solid rgba(240, 215, 140, 0.24);
+      border-radius: 12px;
+      padding: 9px 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .custom-input:focus { border-color: var(--saffron); }
+    .action-btn {
+      background: linear-gradient(145deg, #E8A23A 0%, #C47A1E 100%);
+      color: #1C1208;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .action-btn.secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--gold);
+      border: 1px solid rgba(240, 215, 140, 0.24);
+      font-weight: 500;
+    }
+    .action-btn.danger {
+      background: rgba(220, 60, 60, 0.2);
+      color: #FCA5A5;
+      border: 1px solid rgba(248, 113, 113, 0.38);
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-top: 1px solid rgba(240, 215, 140, 0.14);
+      padding-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="yantraCanvas"></canvas>
+
+  <div class="ui">
+    <!-- Top: Stats & Divine Active Mantra Display -->
+    <div class="divine-header">
+      <div class="live-badge" id="liveBadge" title="लाइव स्ट्रीम मोड बंद करने के लिए टैप करें (या L दबाएँ)">
+        <span class="live-dot"></span>
+        <span>LIVE · अखंड श्री यंत्र ध्यान</span>
+        <span style="opacity:0.78;">· 136.10 Hz ॐ</span>
+      </div>
+      <button type="button" class="live-audio-btn" id="liveAudioBtn">🔊 ॐ ऑडियो चालू करें</button>
+      <div class="divine-stats">
+        <div class="pill">माला <strong id="mala">1</strong></div>
+        <div class="pill"><strong id="count">0</strong> / 108</div>
+        <div class="pill" title="आज, स्ट्रीक और कुल संचित जाप">आज <strong id="todayCount">0</strong> · 🔥 <strong id="streakCount">0</strong> · कुल <strong id="totalCount">0</strong></div>
+      </div>
+
+      <div class="divine-mantra-box" id="mantraBtn" title="मंत्र बदलने के लिए टैप करें">
+        <div class="divine-ornament">✦ <span id="activeMantraShort">पंचाक्षर शिव मंत्र</span> ✦</div>
+        <div class="mantra" id="mantra" style="margin-bottom:0;">ॐ नमः शिवाय</div>
+      </div>
+    </div>
+
+    <!-- Center: Open Space for 5D Sri Yantra + Breath/Pulse HUD -->
+    <div class="center-info">
+      <div class="breath-hud" id="breathHud" title="प्राणायाम व पल्स सेटिंग खोलें">
+        <span id="breathHudText">🌬️ पूरक · 4s</span>
+        <span id="pulseHudWrap" style="display:none; align-items:center; gap:5px; border-left:1px solid rgba(240,215,140,0.25); padding-left:8px;">
+          <span class="pulse-dot" id="pulseDot"></span>
+          <span id="pulseHudBpm">72 BPM</span>
+        </span>
+      </div>
+      <div class="hint" id="hintText">जाप और नियंत्रण बटनों के लिए टैप करें · घुमाने के लिए ड्रैग करें</div>
+    </div>
+
+    <!-- Bottom: Clean Essential Controls Only -->
+    <div class="bottom-dock">
+      <div class="bottom">
+        <button type="button" class="btn" id="resetBtn" title="रीसेट विकल्प" aria-label="रीसेट विकल्प">↺</button>
+        <button type="button" class="btn" id="openMantraBtn" title="मंत्र सूची, साधना खाता व विकल्प" aria-label="मंत्र सूची, साधना खाता व विकल्प">📿</button>
+        <button type="button" class="btn" id="breathBtn" title="प्राणायाम और नाड़ी सिंक (B)" aria-label="प्राणायाम और नाड़ी सिंक">🌬️</button>
+        <button type="button" class="btn main" id="japaBtn" title="जाप गिनें (+1)" aria-label="जाप गिनें">✦</button>
+        <button type="button" class="btn" id="voiceBtn" title="मेरी आवाज़ में मंत्र रिकॉर्ड व ऑटो-जाप (V)" aria-label="मेरी आवाज़ में मंत्र रिकॉर्ड व ऑटो-जाप">🎙️</button>
+        <button type="button" class="btn" id="droneBtn" title="तानपुरा / ॐ ड्रोन चालू/बंद (D)" aria-label="तानपुरा या ॐ ड्रोन चालू/बंद">ॐ</button>
+        <button type="button" class="btn on" id="soundBtn" title="मनका ध्वनि चालू/बंद" aria-label="मनका ध्वनि चालू/बंद">♪</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="count-big" id="countBig">
+    <div class="num" id="bigNum">0</div>
+    <div class="lbl">जप</div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <!-- Mantra Selector, Streak & Calendar History Modal -->
+  <div class="modal-backdrop" id="mantraModal" role="dialog" aria-modal="true" aria-labelledby="mantraModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="mantraModalTitle">🕉️ मंत्र चयन एवं साधना खाता</h2>
+        <button type="button" class="close-btn" id="closeMantraModalBtn" aria-label="बंद करें">✕</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="val" id="statCurrentMala">1</div>
+          <div class="lbl">वर्तमान माला</div>
+        </div>
+        <div class="stat-box">
+          <div class="val" id="statTodayTotal">0</div>
+          <div class="lbl">आज का जाप</div>
+        </div>
+        <div class="stat-box">
+          <div class="val" id="statStreak">0 दिन</div>
+          <div class="lbl" id="statBestStreakLbl">निरंतर स्ट्रीक</div>
+        </div>
+        <div class="stat-box">
+          <div class="val" id="statAllTimeTotal">0</div>
+          <div class="lbl">कुल संचित जाप</div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; background:rgba(255,255,255,0.03); border:1px solid rgba(240,215,140,0.14); border-radius:14px; padding:8px 12px;">
+        <span style="font-size:12px; color:var(--gold); font-weight:600;">🔔 दैनिक साधना रिमाइंडर</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <input type="time" id="reminderTimeInput" class="date-input" value="06:00">
+          <button type="button" class="action-btn secondary" id="saveReminderBtn" style="padding:5px 10px; font-size:11.5px;">सेट करें</button>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; background:rgba(255,255,255,0.03); border:1px solid rgba(240,215,140,0.14); border-radius:14px; padding:8px 12px;">
+        <span style="font-size:12px; color:var(--gold); font-weight:600;">🎯 दैनिक माला संकल्प: <strong id="sankalpaProgressTxt" style="color:#4ADE80;">0 / 1 माला</strong></span>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;" id="sankalpaBtns">
+          <button type="button" class="action-btn secondary sankalpa-btn" data-malas="1" style="padding:4px 8px; font-size:11px;">1</button>
+          <button type="button" class="action-btn secondary sankalpa-btn" data-malas="3" style="padding:4px 8px; font-size:11px;">3</button>
+          <button type="button" class="action-btn secondary sankalpa-btn" data-malas="5" style="padding:4px 8px; font-size:11px;">5</button>
+          <button type="button" class="action-btn secondary sankalpa-btn" data-malas="11" style="padding:4px 8px; font-size:11px;">11</button>
+          <button type="button" class="action-btn secondary sankalpa-btn" data-malas="21" style="padding:4px 8px; font-size:11px;">21</button>
+        </div>
+      </div>
+
+      <div class="cal-section">
+        <div class="cal-header">
+          <span>📅 28-दिवसीय साधना कैलेंडर</span>
+          <span class="sub">हल्का: &lt;54 · मध्यम: 54+ · पूर्ण: 108+</span>
+        </div>
+        <div class="date-bar">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <label for="sadhanaDatePicker">तारीख चुनें:</label>
+            <input type="date" id="sadhanaDatePicker" class="date-input">
+            <button type="button" class="action-btn secondary" id="todayDateBtn" style="padding:4px 9px; font-size:11px;">आज</button>
+          </div>
+          <span id="selectedDateInfo" style="color:var(--gold); font-weight:600;"></span>
+        </div>
+        <div class="cal-grid" id="sadhanaCalendar"></div>
+      </div>
+
+      <div class="mantra-list" id="mantraList"></div>
+
+      <div class="custom-row">
+        <input type="text" id="customMantraInput" class="custom-input" maxlength="120" placeholder="अपना इष्ट मंत्र या नाम लिखें (जैसे: ॐ श्री गुरुवे नमः)">
+        <button type="button" class="action-btn" id="addMantraBtn">+ जोड़ें</button>
+      </div>
+
+      <div class="modal-footer">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="action-btn secondary" id="exportBtn">⬇ साधना बैकअप</button>
+          <button type="button" class="action-btn secondary" id="importBtn">⬆ बैकअप वापस लाएँ</button>
+          <button type="button" class="action-btn secondary" id="liveModeBtn">🎬 लाइव स्ट्रीम</button>
+          <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+        </div>
+        <span style="font-size:11px; color:var(--muted);" id="engineModeLabel">✦ नवचक्र महामेरु 5D ✦</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Breath (Pranayama) & Pulse Modal -->
+  <div class="modal-backdrop" id="breathModal" role="dialog" aria-modal="true" aria-labelledby="breathModalTitle">
+    <div class="modal-card" style="max-width: 480px;">
+      <div class="modal-head">
+        <h2 id="breathModalTitle">🌬️ प्राणायाम एवं नाड़ी (Pulse) रिदम</h2>
+        <button type="button" class="close-btn" id="closeBreathModalBtn" aria-label="बंद करें">✕</button>
+      </div>
+
+      <div style="font-size:12.5px; color:var(--gold); font-weight:600;">प्राणायाम तकनीक चुनें (श्री यंत्र ब्रीदिंग सिंक)</div>
+      <div class="mode-grid" id="breathModeGrid">
+        <button type="button" class="mode-card" data-bmode="off">
+          <div class="mc-title">बंद</div>
+          <div class="mc-sub">केवल सामान्य जाप माला</div>
+        </button>
+        <button type="button" class="mode-card" data-bmode="box">
+          <div class="mc-title">समवृत्ति (4-4-4-4)</div>
+          <div class="mc-sub">4s श्वास · 4s रोकें · 4s छोड़ें · 4s रुकें</div>
+        </button>
+        <button type="button" class="mode-card" data-bmode="calm478">
+          <div class="mc-title">4-7-8 शांत श्वास</div>
+          <div class="mc-sub">गहरी विश्रांति व ध्यान के लिए</div>
+        </button>
+        <button type="button" class="mode-card" data-bmode="ajapa">
+          <div class="mc-title">अजपा / हंस (4-6)</div>
+          <div class="mc-sub">4s पूरक · 6s धीमा रेचक</div>
+        </button>
+      </div>
+
+      <div style="border-top:1px solid rgba(240,215,140,0.14); padding-top:10px; display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:12.5px; color:var(--gold); font-weight:600;">💓 नाड़ी / हार्ट-पल्स सिंक (BPM)</span>
+          <button type="button" class="action-btn secondary" id="togglePulseBtn">नाड़ी सिंक: बंद</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <input type="range" id="pulseBpmSlider" min="45" max="120" value="72" style="flex:1; accent-color:#E8A23A;">
+          <strong id="pulseBpmVal" style="color:var(--gold); min-width:58px; text-align:right;">72 BPM</strong>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="action-btn" id="tapPulseBtn">💓 नाड़ी मापें (टैप करके)</button>
+          <button type="button" class="action-btn secondary" id="bleWatchBtn">⌚ स्मार्टवॉच जोड़ें</button>
+        </div>
+        <div style="font-size:11.5px; color:var(--muted); line-height:1.4;" id="tapPulseHint">नाड़ी के साथ 4 बार टैप करें, या वॉच में HR Broadcast चालू कर BLE से जोड़ें (Chrome/Edge HTTPS)</div>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- Voice Mantra Recorder & Auto-Japa Modal -->
+  <div class="modal-backdrop" id="voiceModal" role="dialog" aria-modal="true" aria-labelledby="voiceModalTitle">
+    <div class="modal-card" style="max-width: 460px;">
+      <div class="modal-head">
+        <h2 id="voiceModalTitle">🎙️ स्व-स्वर मंत्र (मेरी आवाज़ में जाप)</h2>
+        <button type="button" class="close-btn" id="closeVoiceModalBtn" aria-label="बंद करें">✕</button>
+      </div>
+      <p style="font-size:12.5px; color:var(--muted); line-height:1.45;">
+        वर्तमान मंत्र (<strong id="voiceMantraName" style="color:var(--gold);">ॐ नमः शिवाय</strong>) को अपनी आवाज़ में रिकॉर्ड करके सेव करें। ऐप आपकी ही आवाज़ में हर मनके पर जाप या निरंतर ऑटो-जाप करेगा।
+      </p>
+
+      <div class="stat-box" style="text-align:left; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div>
+          <div style="font-size:13px; font-weight:600; color:var(--gold);" id="voiceStatusTitle">कोई रिकॉर्डिंग सेव नहीं है</div>
+          <div style="font-size:11px; color:var(--muted);" id="voiceStatusSub">नीचे रिकॉर्ड बटन दबाकर मंत्र बोलें</div>
+        </div>
+        <button type="button" class="action-btn secondary" id="voiceDeleteBtn" style="display:none; padding:6px 10px;">🗑 हटाएँ</button>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="action-btn" id="voiceRecordBtn">● रिकॉर्ड प्रारंभ करें</button>
+        <button type="button" class="action-btn secondary" id="voicePreviewBtn" style="display:none;">▶ सुनें</button>
+      </div>
+
+      <div style="border-top:1px solid rgba(240,215,140,0.14); padding-top:10px; display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span style="font-size:12.5px; color:var(--gold); font-weight:600;">हर टैप पर मेरी आवाज़ चलाएं</span>
+          <button type="button" class="action-btn secondary" id="voiceOnTapBtn">बंद</button>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span style="font-size:12.5px; color:var(--gold); font-weight:600;">अखंड ऑटो-जाप (स्वतः मनका गिनती)</span>
+          <button type="button" class="action-btn" id="voiceAutoBtn">▶ ऑटो-जाप शुरू करें</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal-card" style="max-width: 400px;">
+      <div class="modal-head">
+        <h2 id="resetModalTitle">↺ गिनती रीसेट विकल्प</h2>
+        <button type="button" class="close-btn" id="cancelResetBtn" aria-label="बंद करें">✕</button>
+      </div>
+      <p style="font-size: 13.5px; color: var(--muted); line-height: 1.5;">
+        चुनें कि आप केवल वर्तमान माला के मनके (0 / 108) शून्य करना चाहते हैं या इस मंत्र का पूरा रिकॉर्ड रीसेट करना चाहते हैं:
+      </p>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <button type="button" class="action-btn secondary" id="confirmResetBeadsBtn">केवल वर्तमान मनके रीसेट करें (0 / 108)</button>
+        <button type="button" class="action-btn danger" id="confirmResetAllBtn">इस मंत्र की माला व कुल गिनती रीसेट करें</button>
+        <button type="button" class="action-btn secondary" id="closeResetModalBtn">रद्द करें</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const TOTAL = 108;
+      const STORAGE_KEY = 'sri_yantra_5d_japa_v2';
+
+      // भगवान विष्णु के 108 दिव्य नाम (विष्णु सहस्रनाम / अष्टोत्तरशतनाम)
+      const VISHNU_108_NAMES = [
+        'ॐ विश्वस्मै नमः', 'ॐ विष्णवे नमः', 'ॐ वषट्काराय नमः', 'ॐ भूतभव्यभवत्प्रभवे नमः',
+        'ॐ भूतकृते नमः', 'ॐ भूतभृते नमः', 'ॐ भावाय नमः', 'ॐ भूतात्मने नमः',
+        'ॐ भूतभावनाय नमः', 'ॐ पूतात्मने नमः', 'ॐ परमात्मने नमः', 'ॐ मुक्तानां परमायै गतये नमः',
+        'ॐ अव्ययाय नमः', 'ॐ पुरुषाय नमः', 'ॐ साक्षिणे नमः', 'ॐ क्षेत्रज्ञाय नमः',
+        'ॐ अक्षराय नमः', 'ॐ योगाय नमः', 'ॐ योगविदां नेत्रे नमः', 'ॐ प्रधानपुरुषेश्वराय नमः',
+        'ॐ नारसिंहवपुषे नमः', 'ॐ श्रीमते नमः', 'ॐ केशवाय नमः', 'ॐ पुरुषोत्तमाय नमः',
+        'ॐ सर्वस्मै नमः', 'ॐ शर्वाय नमः', 'ॐ शिवाय नमः', 'ॐ स्थाणवे नमः',
+        'ॐ भूतादये नमः', 'ॐ निधयेऽव्ययाय नमः', 'ॐ सम्भवाय नमः', 'ॐ भावनाय नमः',
+        'ॐ भर्त्रे नमः', 'ॐ प्रभवाय नमः', 'ॐ प्रभवे नमः', 'ॐ ईश्वराय नमः',
+        'ॐ स्वयम्भुवे नमः', 'ॐ शम्भवे नमः', 'ॐ आदित्याय नमः', 'ॐ पुष्कराक्षाय नमः',
+        'ॐ महास्वनाय नमः', 'ॐ अनादिनिधनाय नमः', 'ॐ धात्रे नमः', 'ॐ विधात्रे नमः',
+        'ॐ धातुरुत्तमाय नमः', 'ॐ अप्रमेयाय नमः', 'ॐ हृषीकेशाय नमः', 'ॐ पद्मनाभाय नमः',
+        'ॐ अमरप्रभवे नमः', 'ॐ विश्वकर्मणे नमः', 'ॐ मनवे नमः', 'ॐ त्वष्ट्रे नमः',
+        'ॐ स्थविष्ठाय नमः', 'ॐ स्थविराय ध्रुवाय नमः', 'ॐ अग्राह्याय नमः', 'ॐ शाश्वताय नमः',
+        'ॐ कृष्णाय नमः', 'ॐ लोहिताक्षाय नमः', 'ॐ प्रतर्दनाय नमः', 'ॐ प्रभूताय नमः',
+        'ॐ त्रिककुब्धाम्ने नमः', 'ॐ पवित्राय नमः', 'ॐ मङ्गलाय पराय नमः', 'ॐ ईशानाय नमः',
+        'ॐ प्राणदाय नमः', 'ॐ प्राणाय नमः', 'ॐ ज्येष्ठाय नमः', 'ॐ श्रेष्ठाय नमः',
+        'ॐ प्रजापतये नमः', 'ॐ हिरण्यगर्भाय नमः', 'ॐ भूगर्भाय नमः', 'ॐ माधवाय नमः',
+        'ॐ मधुसूदनाय नमः', 'ॐ ईश्वराय नमः', 'ॐ विक्रमिणे नमः', 'ॐ धन्विने नमः',
+        'ॐ मेधाविने नमः', 'ॐ विक्रमाय नमः', 'ॐ क्रमाय नमः', 'ॐ अनुत्तमाय नमः',
+        'ॐ दुराधर्षाय नमः', 'ॐ कृतज्ञाय नमः', 'ॐ कृतये नमः', 'ॐ आत्मवते नमः',
+        'ॐ सुरेशाय नमः', 'ॐ शरणाय नमः', 'ॐ शर्मणे नमः', 'ॐ विश्वरेतसे नमः',
+        'ॐ प्रजाभवाय नमः', 'ॐ अह्ने नमः', 'ॐ संवत्सराय नमः', 'ॐ व्यालाय नमः',
+        'ॐ प्रत्ययाय नमः', 'ॐ सर्वदर्शनाय नमः', 'ॐ अजाय नमः', 'ॐ सर्वेश्वराय नमः',
+        'ॐ सिद्धाय नमः', 'ॐ सिद्धये नमः', 'ॐ सर्वादये नमः', 'ॐ अच्युताय नमः',
+        'ॐ वृषाकपये नमः', 'ॐ अमेयात्मने नमः', 'ॐ सर्वयोगविनिःसृताय नमः', 'ॐ वसवे नमः',
+        'ॐ वसुमनसे नमः', 'ॐ सत्याय नमः', 'ॐ समात्मने नमः', 'ॐ सम्मिताय नमः'
+      ];
+
+      // भगवान विष्णु के 24 प्रमुख चतुर्विंशति नाम
+      const VISHNU_24_NAMES = [
+        'ॐ केशवाय नमः', 'ॐ नारायणाय नमः', 'ॐ माधवाय नमः', 'ॐ गोविन्दाय नमः',
+        'ॐ विष्णवे नमः', 'ॐ मधुसूदनाय नमः', 'ॐ त्रिविक्रमाय नमः', 'ॐ वामनाय नमः',
+        'ॐ श्रीधराय नमः', 'ॐ हृषीकेशाय नमः', 'ॐ पद्मनाभाय नमः', 'ॐ दामोदराय नमः',
+        'ॐ संकर्षणाय नमः', 'ॐ वासुदेवाय नमः', 'ॐ प्रद्युम्नाय नमः', 'ॐ अनिरुद्धाय नमः',
+        'ॐ पुरुषोत्तमाय नमः', 'ॐ अधोक्षजाय नमः', 'ॐ नारसिंहाय नमः', 'ॐ अच्युताय नमः',
+        'ॐ जनार्दनाय नमः', 'ॐ उपेन्द्राय नमः', 'ॐ हरये नमः', 'ॐ श्रीकृष्णाय नमः'
+      ];
+
+      const DEFAULT_MANTRAS = [
+        { id: 'shiv_panchakshari', title: 'ॐ नमः शिवाय', sub: 'पंचाक्षर शिव मंत्र (सर्वाधिक जपित)', freq: 528 },
+        { id: 'vishnu_dwadash', title: 'ॐ नमो भगवते वासुदेवाय', sub: 'द्वादशाक्षर श्री विष्णु मंत्र', freq: 639 },
+        { id: 'hare_krishna', title: 'हरे कृष्ण हरे कृष्ण कृष्ण कृष्ण हरे हरे · हरे राम हरे राम राम राम हरे हरे', sub: 'षोडश-नाम महामंत्र', freq: 528 },
+        { id: 'gayatri', title: 'ॐ भूर्भुवः स्वः तत्सवितुर्वरेण्यं भर्गो देवस्य धीमहि धियो यो नः प्रचोदयात्', sub: 'गायत्री महामंत्र', freq: 432 },
+        { id: 'mahamrityunjaya', title: 'ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम् उर्वारुकमिव बन्धनान्मृत्योर्मुक्षीय मामृतात्', sub: 'महामृत्युंजय मंत्र', freq: 528 },
+        { id: 'vishnu_narayana', title: 'ॐ नमो नारायणाय', sub: 'अष्टाक्षर श्री नारायण मंत्र', freq: 639 },
+        { id: 'vishnu_shriman', title: 'श्रीमन्नारायण नारायण हरि हरि', sub: 'मुख्य श्री विष्णु भजन मंत्र', freq: 528 },
+        { id: 'vishnu_mool', title: 'ॐ श्री विष्णवे नमः', sub: 'मुख्य श्री विष्णु मूल मंत्र', freq: 639 },
+        { id: 'sudarshana_mantra', title: 'ॐ श्री सुदर्शनाय नमः · ॐ सहस्रार हुं फट्', sub: 'श्री सुदर्शन चक्र रक्षा महामंत्र', freq: 741 },
+        { id: 'madhav_naam', title: 'माधव', sub: 'श्री माधव नाम-जाप', freq: 639 },
+        { id: 'jai_shree_madhav', title: 'जय श्री माधव', sub: 'श्री माधव जयकार मंत्र', freq: 639 },
+        { id: 'anant_madhav_mahamantra', title: 'राम हरे कृष्ण हरे राम हरे कृष्ण हरे राम हरे कृष्ण हरे अनन्त माधव हरे', sub: 'श्री अनन्त माधव संकीर्तन मंत्र', freq: 528 },
+        { id: 'satya_anant_madhavay', title: 'ॐ श्री श्री श्री सत्य अनन्त माधवाय नमः', sub: 'श्री सत्य अनन्त माधव मंत्र', freq: 639 },
+        { id: 'vishnu_108_names', title: 'ॐ विश्वस्मै नमः (श्री विष्णु 108 दिव्य नाम)', sub: 'विष्णु 108 नाम (प्रत्येक मनके पर)', freq: 639, series: VISHNU_108_NAMES },
+        { id: 'vishnu_24_names', title: 'ॐ केशवाय नमः (श्री विष्णु 24 चतुर्विंशति नाम)', sub: 'विष्णु 24 प्रमुख नाम (प्रत्येक मनके पर)', freq: 639, series: VISHNU_24_NAMES },
+        { id: 'ram_tarak', title: 'श्री राम जय राम जय जय राम', sub: 'श्री राम तारक मंत्र', freq: 432 },
+        { id: 'ganesh_mool', title: 'ॐ गं गणपतये नमः', sub: 'श्री गणेश विघ्नहर्ता मंत्र', freq: 396 },
+        { id: 'hanuman_mool', title: 'ॐ हं हनुमते नमः', sub: 'श्री हनुमत बल मंत्र', freq: 417 },
+        { id: 'navarna_durga', title: 'ॐ ऐं ह्रीं क्लीं चामुण्डायै विच्चे', sub: 'नवार्ण माँ दुर्गा मंत्र', freq: 741 },
+        { id: 'mahalakshmi', title: 'ॐ श्रीं ह्रीं श्रीं कमले कमलालये प्रसीद प्रसीद महालक्ष्म्यै नमः', sub: 'श्री महालक्ष्मी मंत्र', freq: 852 },
+        { id: 'radha_naam', title: 'राधा राधा', sub: 'श्री राधा नाम-जाप', freq: 639 },
+        { id: 'sita_ram', title: 'सीता राम', sub: 'श्री सीताराम नाम-जाप', freq: 528 },
+        { id: 'jain_namokar', title: 'णमो अरिहंताणं · णमो सिद्धाणं · णमो आयरियाणं · णमो उवज्झायाणं · णमो लोए सव्वसाहूणं', sub: 'णमोकार महामंत्र (जैन पंच परमेष्ठी)', freq: 528 },
+        { id: 'jain_arham', title: 'ॐ ह्रीं अर्हं नमः', sub: 'जैन अर्हं ध्यान बीज मंत्र', freq: 432 },
+        { id: 'jain_arham_siddhi', title: 'ॐ ह्रीं श्रीं क्लीं अर्हं नमः', sub: 'जैन अर्हं सिद्धि मंत्र', freq: 528 },
+        { id: 'jain_parshvanath', title: 'ॐ ह्रीं श्रीं क्लीं ब्लूं ऐं अर्हं चिंतामणि श्री पार्श्वनाथाय नमो नमः', sub: 'श्री चिंतामणि पार्श्वनाथ विघ्नहरण मंत्र', freq: 639 },
+        { id: 'jain_adinath', title: 'ॐ ह्रीं सर्वसिद्धि प्रदाय श्री जिनशरणं आदिनाथाय नमः', sub: 'श्री आदिनाथ (ऋषभदेव) तीर्थंकर मंत्र', freq: 528 },
+        { id: 'jain_mahavir', title: 'ॐ ह्रीं श्रीं वर्धमानाय नमः', sub: 'भगवान महावीर स्वामी मंत्र', freq: 528 }
+      ];
+
+      function formatDateKey(d) {
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function todayKey() {
+        return formatDateKey(new Date());
+      }
+
+      const state = {
+        selectedId: 'shiv_panchakshari',
+        soundOn: true,
+        droneOn: false,
+        breathMode: 'off',
+        pulseOn: false,
+        pulseBpm: 72,
+        upiId: '',
+        upiAmount: 108,
+        voiceOnTap: true,
+        dailySankalpaMalas: 1,
+        records: {},
+        daily: {},
+        customMantras: []
+      };
+
+      function getAllMantras() {
+        return DEFAULT_MANTRAS.concat(state.customMantras || []);
+      }
+
+      function getCurrentMantraObj() {
+        const list = getAllMantras();
+        return list.find(function (m) { return m.id === state.selectedId; }) || list[0];
+      }
+
+      function getRecord(id) {
+        if (!state.records[id]) {
+          state.records[id] = { count: 0, mala: 1, total: 0 };
+        }
+        return state.records[id];
+      }
+
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return;
+          if (typeof parsed.selectedId === 'string') state.selectedId = parsed.selectedId;
+          if (typeof parsed.soundOn === 'boolean') state.soundOn = parsed.soundOn;
+          if (typeof parsed.droneOn === 'boolean') state.droneOn = parsed.droneOn;
+          if (typeof parsed.breathMode === 'string') state.breathMode = parsed.breathMode;
+          if (typeof parsed.pulseOn === 'boolean') state.pulseOn = parsed.pulseOn;
+          if (typeof parsed.pulseBpm === 'number') state.pulseBpm = Math.max(45, Math.min(120, parsed.pulseBpm));
+          if (typeof parsed.upiId === 'string') state.upiId = parsed.upiId;
+          if (typeof parsed.upiAmount === 'number' && parsed.upiAmount > 0) state.upiAmount = parsed.upiAmount;
+          if (typeof parsed.voiceOnTap === 'boolean') state.voiceOnTap = parsed.voiceOnTap;
+          if (typeof parsed.dailySankalpaMalas === 'number' && parsed.dailySankalpaMalas > 0) state.dailySankalpaMalas = parsed.dailySankalpaMalas;
+          if (parsed.records && typeof parsed.records === 'object') {
+            Object.keys(parsed.records).forEach(function (k) {
+              const r = parsed.records[k];
+              if (r && typeof r === 'object') {
+                state.records[k] = {
+                  count: Math.max(0, Math.min(TOTAL, Number(r.count) || 0)),
+                  mala: Math.max(1, Number(r.mala) || 1),
+                  total: Math.max(0, Number(r.total) || 0)
+                };
+              }
+            });
+          }
+          if (parsed.daily && typeof parsed.daily === 'object') state.daily = parsed.daily;
+          if (Array.isArray(parsed.customMantras)) {
+            state.customMantras = parsed.customMantras.filter(function (m) {
+              return m && typeof m.id === 'string' && typeof m.title === 'string';
+            });
+          }
+        } catch (err) {}
+      }
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            version: 3,
+            updatedAt: Date.now(),
+            selectedId: state.selectedId,
+            soundOn: state.soundOn,
+            droneOn: state.droneOn,
+            breathMode: state.breathMode,
+            pulseOn: state.pulseOn,
+            pulseBpm: state.pulseBpm,
+            upiId: state.upiId,
+            upiAmount: state.upiAmount,
+            voiceOnTap: state.voiceOnTap,
+            dailySankalpaMalas: state.dailySankalpaMalas,
+            records: state.records,
+            daily: state.daily,
+            customMantras: state.customMantras
+          }));
+        } catch (err) {}
+      }
+
+      loadState();
+
+      let curRec = getRecord(state.selectedId);
+      let count = curRec.count;
+      let mala = curRec.mala;
+      let activeDateKey = todayKey();
+      let lastKnownToday = todayKey();
+      let soundOn = state.soundOn;
+      let droneOn = state.droneOn;
+      let audioCtx = null;
+      let droneNodes = null;
+
+      function ensureAudioContext() {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(function () {});
+          }
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      // Mobile Safari / Chrome first-gesture AudioContext unlock
+      function unlockAudioOnFirstGesture() {
+        const ctx = ensureAudioContext();
+        if (ctx && droneOn && !droneNodes) {
+          startDrone();
+        }
+      }
+      document.addEventListener('pointerdown', unlockAudioOnFirstGesture, { passive: true });
+      document.addEventListener('touchstart', unlockAudioOnFirstGesture, { passive: true });
+      document.addEventListener('keydown', unlockAudioOnFirstGesture, { passive: true });
+
+      function getAllTimeTotal() {
+        return Object.keys(state.records).reduce(function (sum, k) {
+          return sum + (Number(state.records[k].total) || 0);
+        }, 0);
+      }
+
+      function getTodayTotal() {
+        return Number(state.daily[todayKey()] || 0);
+      }
+
+      function computeStreaks() {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        let current = 0;
+        const d = new Date(today);
+        if ((Number(state.daily[formatDateKey(d)]) || 0) <= 0) {
+          d.setDate(d.getDate() - 1);
+        }
+        while ((Number(state.daily[formatDateKey(d)]) || 0) > 0) {
+          current++;
+          d.setDate(d.getDate() - 1);
+        }
+
+        const activeDates = Object.keys(state.daily).filter(function (k) {
+          return (Number(state.daily[k]) || 0) > 0;
+        }).sort();
+        let best = current;
+        let run = 0;
+        let prevTime = null;
+        activeDates.forEach(function (k) {
+          const parts = k.split('-');
+          const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+          const tm = dt.getTime();
+          if (prevTime !== null && Math.round((tm - prevTime) / 86400000) === 1) {
+            run += 1;
+          } else {
+            run = 1;
+          }
+          if (run > best) best = run;
+          prevTime = tm;
+        });
+
+        return { current: current, best: best };
+      }
+
+      function playChime(isMalaComplete) {
+        if (!soundOn) return;
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const mObj = getCurrentMantraObj();
+          const baseFreq = (mObj && mObj.freq) ? mObj.freq : 528;
+
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const filter = ctx.createBiquadFilter();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(isMalaComplete ? baseFreq * 1.25 : baseFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.75, now + (isMalaComplete ? 0.95 : 0.48));
+          filter.type = 'lowpass';
+          filter.frequency.value = 1900;
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(isMalaComplete ? 0.26 : 0.18, now + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + (isMalaComplete ? 1.25 : 0.8));
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + (isMalaComplete ? 1.3 : 0.85));
+
+          const osc2 = ctx.createOscillator();
+          const gain2 = ctx.createGain();
+          osc2.type = 'sine';
+          osc2.frequency.value = baseFreq * 1.5;
+          gain2.gain.setValueAtTime(0.0001, now);
+          gain2.gain.exponentialRampToValueAtTime(isMalaComplete ? 0.09 : 0.045, now + 0.02);
+          gain2.gain.exponentialRampToValueAtTime(0.0001, now + (isMalaComplete ? 0.75 : 0.38));
+          osc2.connect(gain2);
+          gain2.connect(ctx.destination);
+          osc2.start(now);
+          osc2.stop(now + (isMalaComplete ? 0.8 : 0.42));
+        } catch (e) {}
+      }
+
+      // 136.10 Hz Cosmic Octave OM (अनाहत ॐ नाद) + Tanpura & Galactic Spin Resonance
+      function startDrone() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        stopDrone(true);
+        try {
+          const now = ctx.currentTime;
+          // 136.10 Hz = Hans Cousto Cosmic Octave of Earth's orbital period (32nd octave = Sadj / Cosmic OM)
+          const sa = 136.10;
+
+          const masterGain = ctx.createGain();
+          masterGain.gain.setValueAtTime(0.0001, now);
+          masterGain.gain.exponentialRampToValueAtTime(0.13, now + 1.5);
+
+          // A-U-M Vocal Formant & Cosmic Resonance Lowpass Filter
+          const lpFilter = ctx.createBiquadFilter();
+          lpFilter.type = 'lowpass';
+          lpFilter.frequency.setValueAtTime(540, now);
+          lpFilter.Q.value = 2.1;
+
+          // Slow Cosmic Breathing LFO (0.125 Hz = 8s cycle) sweeps A -> U -> M formants
+          const lfo = ctx.createOscillator();
+          const lfoGain = ctx.createGain();
+          lfo.type = 'sine';
+          lfo.frequency.value = 0.125;
+          lfoGain.gain.value = 210;
+          lfo.connect(lfoGain);
+          lfoGain.connect(lpFilter.frequency);
+          lfo.start(now);
+
+          lpFilter.connect(masterGain);
+          masterGain.connect(ctx.destination);
+
+          // 136.10 Hz Cosmic Om Harmonics + 4 Hz Theta Meditation Beat
+          const voices = [
+            { freq: sa * 0.5,   type: 'sine',     vol: 0.40 }, // 68.05 Hz Deep Brahmanda Sub-Om
+            { freq: sa,         type: 'triangle', vol: 0.34 }, // 136.10 Hz Fundamental Cosmic OM (C#)
+            { freq: sa + 4.0,   type: 'sine',     vol: 0.16 }, // 140.10 Hz (4 Hz Theta Anahata Spanda)
+            { freq: sa * 1.5,   type: 'triangle', vol: 0.22 }, // 204.15 Hz Pancham (Pa)
+            { freq: sa * 2.0,   type: 'sine',     vol: 0.24 }, // 272.20 Hz Madhya Sa
+            { freq: sa * 2.003, type: 'sine',     vol: 0.15 }  // Tanpura Jodi Jawari Shimmer
+          ];
+
+          const oscs = [lfo];
+          voices.forEach(function (v) {
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = v.type;
+            o.frequency.setValueAtTime(v.freq, now);
+            g.gain.value = v.vol;
+            o.connect(g);
+            g.connect(lpFilter);
+            o.start(now);
+            oscs.push(o);
+          });
+
+          droneNodes = { masterGain: masterGain, lpFilter: lpFilter, oscs: oscs };
+        } catch (e) {}
+      }
+
+      function stopDrone(immediate) {
+        if (!droneNodes || !audioCtx) {
+          droneNodes = null;
+          return;
+        }
+        try {
+          const nodes = droneNodes;
+          droneNodes = null;
+          const now = audioCtx.currentTime;
+          const fade = immediate ? 0.08 : 0.75;
+          nodes.masterGain.gain.cancelScheduledValues(now);
+          nodes.masterGain.gain.setValueAtTime(Math.max(0.0001, nodes.masterGain.gain.value), now);
+          nodes.masterGain.gain.exponentialRampToValueAtTime(0.0001, now + fade);
+          setTimeout(function () {
+            nodes.oscs.forEach(function (o) {
+              try { o.stop(); o.disconnect(); } catch (err) {}
+            });
+            try { nodes.masterGain.disconnect(); } catch (err) {}
+          }, Math.round(fade * 1000) + 60);
+        } catch (e) {
+          droneNodes = null;
+        }
+      }
+
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._t);
+        el._t = setTimeout(function () { el.classList.remove('show'); }, 2000);
+      }
+
+      let coreBoost = 1;
+      let userYaw = 0;
+      let userPitch = 0.52;
+      let userZoom = 1.0;
+      let isDragging = false;
+      let activePointerId = null;
+      let dragStartX = 0, dragStartY = 0, dragMoved = 0;
+      const bursts = [];
+      const shockwaves = [];
+      const dhumketus = [];
+      let velYaw = 0;
+      let velPitch = 0;
+      let gyroYaw = 0;
+      let gyroPitch = 0;
+
+      function spawnDhumketu(intense) {
+        if (dhumketus.length >= 4) return;
+        const side = Math.random() > 0.5 ? 1 : -1;
+        const startX = -side * (3.6 + Math.random() * 1.8);
+        const startY = 0.8 + Math.random() * 1.9;
+        const startZ = 1.6 + Math.random() * 2.4;
+        const speed = (intense ? 0.052 : 0.036) + Math.random() * 0.015;
+        dhumketus.push({
+          x: startX,
+          y: startY,
+          z: startZ,
+          vx: side * speed,
+          vy: -(0.008 + Math.random() * 0.012),
+          vz: (Math.random() - 0.5) * 0.015,
+          trail: [],
+          maxTrail: intense ? 34 : 26,
+          life: 1.0,
+          cyan: Math.random() > 0.42
+        });
+      }
+
+      function spawnBurstVisual() {
+        shockwaves.push({ r: 0.15, life: 1.0 });
+        if (count % 9 === 0 || count === 1) spawnDhumketu(count === TOTAL || count === 1);
+        for (let i = 0; i < 32; i++) {
+          const speed = 0.045 + Math.random() * 0.075;
+          const theta = Math.random() * Math.PI * 2;
+          const phi = Math.acos(2 * Math.random() - 1);
+          bursts.push({
+            x: 0, y: 0, z: 0,
+            vx: Math.sin(phi) * Math.cos(theta) * speed,
+            vy: Math.sin(phi) * Math.sin(theta) * speed,
+            vz: Math.cos(phi) * speed,
+            life: 1,
+            gold: Math.random() > 0.38
+          });
+        }
+      }
+
+      function pulseCoreVisual() {
+        coreBoost = 1.62;
+      }
+
+      function updateDateControls() {
+        const picker = document.getElementById('sadhanaDatePicker');
+        const info = document.getElementById('selectedDateInfo');
+        if (picker && picker.value !== activeDateKey) {
+          picker.value = activeDateKey;
+        }
+        if (info) {
+          const cnt = Number(state.daily[activeDateKey] || 0);
+          const isToday = activeDateKey === todayKey();
+          info.textContent = (isToday ? 'आज (' : '') + activeDateKey + (isToday ? ')' : '') + ' · ' + cnt + ' जाप';
+        }
+      }
+
+      function renderCalendar() {
+        const calEl = document.getElementById('sadhanaCalendar');
+        if (!calEl) return;
+        calEl.innerHTML = '';
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const tKey = formatDateKey(today);
+
+        for (let offset = 27; offset >= 0; offset--) {
+          const d = new Date(today);
+          d.setDate(today.getDate() - offset);
+          const k = formatDateKey(d);
+          const cnt = Number(state.daily[k] || 0);
+          const cell = document.createElement('div');
+          let lvl = '';
+          if (cnt >= 108) lvl = ' lvl-3';
+          else if (cnt >= 54) lvl = ' lvl-2';
+          else if (cnt > 0) lvl = ' lvl-1';
+          cell.className = 'cal-cell' + lvl + (k === tKey ? ' today' : '') + (k === activeDateKey ? ' selected-day' : '');
+          cell.title = k + ': ' + cnt + ' जाप';
+          cell.innerHTML = '<span class="d-num">' + d.getDate() + '</span><span class="d-cnt">' + (cnt > 0 ? cnt : '·') + '</span>';
+          cell.addEventListener('click', function () {
+            activeDateKey = k;
+            renderCalendar();
+            syncUI();
+            toast('चयनित तारीख: ' + k + ' (' + cnt + ' जाप)');
+          });
+          calEl.appendChild(cell);
+        }
+        updateDateControls();
+      }
+
+      const BREATH_PLANS = {
+        off: null,
+        box: [
+          { label: 'पूरक (श्वास लें)', sec: 4, from: 0.72, to: 1.38 },
+          { label: 'कुंभक (रोकें)', sec: 4, from: 1.38, to: 1.38 },
+          { label: 'रेचक (छोड़ें)', sec: 4, from: 1.38, to: 0.72 },
+          { label: 'शून्यक (रुकें)', sec: 4, from: 0.72, to: 0.72 }
+        ],
+        calm478: [
+          { label: 'पूरक (श्वास लें)', sec: 4, from: 0.72, to: 1.42 },
+          { label: 'कुंभक (रोकें)', sec: 7, from: 1.42, to: 1.42 },
+          { label: 'रेचक (धीरे छोड़ें)', sec: 8, from: 1.42, to: 0.70 }
+        ],
+        ajapa: [
+          { label: 'सोऽहम् (श्वास लें)', sec: 4, from: 0.74, to: 1.36 },
+          { label: 'हंसः (छोड़ें)', sec: 6, from: 1.36, to: 0.74 }
+        ]
+      };
+      let breathStartMs = performance.now();
+      let lastBreathPhaseIdx = -1;
+      let lastPulseBeatIdx = -1;
+      const tapTimes = [];
+
+      function getBreathState(nowMs) {
+        const plan = BREATH_PLANS[state.breathMode];
+        if (!plan) return { active: false, scale: 1, label: '', rem: 0 };
+        const totalSec = plan.reduce(function (s, p) { return s + p.sec; }, 0);
+        const elapsed = ((nowMs - breathStartMs) * 0.001) % totalSec;
+        let acc = 0;
+        for (let i = 0; i < plan.length; i++) {
+          const ph = plan[i];
+          if (elapsed < acc + ph.sec) {
+            const localT = (elapsed - acc) / ph.sec;
+            const smooth = 0.5 - 0.5 * Math.cos(localT * Math.PI);
+            const sc = ph.from + (ph.to - ph.from) * smooth;
+            const rem = Math.ceil(ph.sec - (elapsed - acc));
+            if (i !== lastBreathPhaseIdx) {
+              lastBreathPhaseIdx = i;
+              if (navigator.vibrate) { try { navigator.vibrate(14); } catch (e) {} }
+            }
+            return { active: true, scale: sc, label: ph.label, rem: rem };
+          }
+          acc += ph.sec;
+        }
+        return { active: true, scale: 1, label: plan[0].label, rem: plan[0].sec };
+      }
+
+      function getPulseFactor(nowMs) {
+        if (!state.pulseOn) return { active: false, boost: 1, isBeat: false };
+        const periodMs = 60000 / Math.max(45, Math.min(120, state.pulseBpm || 72));
+        const beatIdx = Math.floor(nowMs / periodMs);
+        const phase = (nowMs % periodMs) / periodMs;
+        // Double-peak realistic cardiac pulse wave
+        const wave = Math.exp(-Math.pow((phase - 0.08) / 0.07, 2)) + 0.55 * Math.exp(-Math.pow((phase - 0.24) / 0.08, 2));
+        const isBeat = beatIdx !== lastPulseBeatIdx;
+        if (isBeat) {
+          lastPulseBeatIdx = beatIdx;
+          const dot = document.getElementById('pulseDot');
+          if (dot) {
+            dot.classList.add('beat');
+            setTimeout(function () { dot.classList.remove('beat'); }, 140);
+          }
+        }
+        return { active: true, boost: 1 + wave * 0.24, isBeat: isBeat };
+      }
+
+      function updateBreathPulseUI() {
+        const bBtn = document.getElementById('breathBtn');
+        if (bBtn) bBtn.classList.toggle('on', state.breathMode !== 'off' || state.pulseOn);
+
+        const hud = document.getElementById('breathHud');
+        const pWrap = document.getElementById('pulseHudWrap');
+        const pBpm = document.getElementById('pulseHudBpm');
+        if (hud) hud.classList.toggle('show', state.breathMode !== 'off' || state.pulseOn);
+        if (pWrap) pWrap.style.display = state.pulseOn ? 'inline-flex' : 'none';
+        if (pBpm) pBpm.textContent = state.pulseBpm + ' BPM';
+
+        const cards = document.querySelectorAll('#breathModeGrid .mode-card');
+        cards.forEach(function (c) {
+          c.classList.toggle('active', c.getAttribute('data-bmode') === state.breathMode);
+        });
+        const tBtn = document.getElementById('togglePulseBtn');
+        if (tBtn) {
+          tBtn.textContent = state.pulseOn ? 'नाड़ी सिंक: चालू ✓' : 'नाड़ी सिंक: बंद';
+          tBtn.classList.toggle('secondary', !state.pulseOn);
+        }
+        const sl = document.getElementById('pulseBpmSlider');
+        const sv = document.getElementById('pulseBpmVal');
+        if (sl) sl.value = state.pulseBpm;
+        if (sv) sv.textContent = state.pulseBpm + ' BPM';
+      }
+
+      function openBreathModal() {
+        updateBreathPulseUI();
+        document.getElementById('breathModal').classList.add('open');
+      }
+      function closeBreathModal() {
+        document.getElementById('breathModal').classList.remove('open');
+      }
+
+      // =========================================================================
+      // Voice Mantra Recorder (MediaRecorder + IndexedDB) & Auto-Japa Engine
+      // =========================================================================
+      const VOICE_DB_NAME = 'sri_yantra_voice_db';
+      const VOICE_STORE = 'mantra_voices';
+      let voiceDb = null;
+      let currentVoiceUrl = null;
+      let currentVoiceAudio = null;
+      let mediaRecorder = null;
+      let recordedChunks = [];
+      let isRecording = false;
+      let isAutoJapa = false;
+      let autoJapaTimer = null;
+
+      function openVoiceDB() {
+        return new Promise(function (resolve) {
+          if (voiceDb) return resolve(voiceDb);
+          if (!window.indexedDB) return resolve(null);
+          try {
+            const req = window.indexedDB.open(VOICE_DB_NAME, 1);
+            req.onupgradeneeded = function (e) {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(VOICE_STORE)) {
+                db.createObjectStore(VOICE_STORE);
+              }
+            };
+            req.onsuccess = function (e) {
+              voiceDb = e.target.result;
+              resolve(voiceDb);
+            };
+            req.onerror = function () { resolve(null); };
+          } catch (e) { resolve(null); }
+        });
+      }
+
+      function saveVoiceBlob(mantraId, blob) {
+        return openVoiceDB().then(function (db) {
+          if (!db) return false;
+          return new Promise(function (resolve) {
+            try {
+              const tx = db.transaction(VOICE_STORE, 'readwrite');
+              tx.objectStore(VOICE_STORE).put(blob, mantraId);
+              tx.oncomplete = function () { resolve(true); };
+              tx.onerror = function () { resolve(false); };
+            } catch (e) { resolve(false); }
+          });
+        });
+      }
+
+      function loadVoiceBlob(mantraId) {
+        return openVoiceDB().then(function (db) {
+          if (!db) return null;
+          return new Promise(function (resolve) {
+            try {
+              const tx = db.transaction(VOICE_STORE, 'readonly');
+              const req = tx.objectStore(VOICE_STORE).get(mantraId);
+              req.onsuccess = function () { resolve(req.result || null); };
+              req.onerror = function () { resolve(null); };
+            } catch (e) { resolve(null); }
+          });
+        });
+      }
+
+      function deleteVoiceBlob(mantraId) {
+        return openVoiceDB().then(function (db) {
+          if (!db) return false;
+          return new Promise(function (resolve) {
+            try {
+              const tx = db.transaction(VOICE_STORE, 'readwrite');
+              tx.objectStore(VOICE_STORE).delete(mantraId);
+              tx.oncomplete = function () { resolve(true); };
+              tx.onerror = function () { resolve(false); };
+            } catch (e) { resolve(false); }
+          });
+        });
+      }
+
+      function refreshCurrentVoice() {
+        const reqMantraId = state.selectedId;
+        return loadVoiceBlob(reqMantraId).then(function (blob) {
+          if (reqMantraId !== state.selectedId) return;
+          if (currentVoiceUrl) {
+            try { URL.revokeObjectURL(currentVoiceUrl); } catch (e) {}
+            currentVoiceUrl = null;
+          }
+          if (blob) {
+            currentVoiceUrl = URL.createObjectURL(blob);
+          }
+          updateVoiceUI();
+        });
+      }
+
+      function playSavedVoice(onEndedCb) {
+        if (!currentVoiceUrl) return false;
+        try {
+          if (currentVoiceAudio) {
+            currentVoiceAudio.onended = null;
+            currentVoiceAudio.onerror = null;
+            currentVoiceAudio.pause();
+            currentVoiceAudio.currentTime = 0;
+          }
+          currentVoiceAudio = new Audio(currentVoiceUrl);
+          if (typeof onEndedCb === 'function') {
+            currentVoiceAudio.onended = onEndedCb;
+            currentVoiceAudio.onerror = onEndedCb;
+          }
+          currentVoiceAudio.play().catch(function () {
+            if (typeof onEndedCb === 'function') onEndedCb();
+          });
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function stopAutoJapa() {
+        isAutoJapa = false;
+        clearTimeout(autoJapaTimer);
+        if (currentVoiceAudio) {
+          try {
+            currentVoiceAudio.onended = null;
+            currentVoiceAudio.pause();
+            currentVoiceAudio.currentTime = 0;
+          } catch (e) {}
+        }
+        updateVoiceUI();
+      }
+
+      function runAutoJapaStep() {
+        if (!isAutoJapa || !currentVoiceUrl) {
+          stopAutoJapa();
+          return;
+        }
+        doJapa(true);
+        playSavedVoice(function () {
+          if (!isAutoJapa) return;
+          autoJapaTimer = setTimeout(runAutoJapaStep, 350);
+        });
+      }
+
+      function updateVoiceUI() {
+        const mObj = getCurrentMantraObj();
+        const mName = document.getElementById('voiceMantraName');
+        if (mName) mName.textContent = mObj.sub || mObj.title.slice(0, 28);
+
+        const hasVoice = Boolean(currentVoiceUrl);
+        const stTitle = document.getElementById('voiceStatusTitle');
+        const stSub = document.getElementById('voiceStatusSub');
+        const delBtn = document.getElementById('voiceDeleteBtn');
+        const prevBtn = document.getElementById('voicePreviewBtn');
+        const tapBtn = document.getElementById('voiceOnTapBtn');
+        const autoBtn = document.getElementById('voiceAutoBtn');
+        const vBtn = document.getElementById('voiceBtn');
+
+        if (stTitle) stTitle.textContent = isRecording ? '● रिकॉर्डिंग चल रही है...' : (hasVoice ? '✓ आपकी आवाज़ में मंत्र सेव है' : 'कोई रिकॉर्डिंग सेव नहीं है');
+        if (stSub) stSub.textContent = isRecording ? 'मंत्र बोलने के बाद "रोकें" पर टैप करें' : (hasVoice ? 'अब ऐप आपकी आवाज़ में जाप कर सकता है' : 'नीचे रिकॉर्ड बटन दबाकर मंत्र बोलें');
+        if (delBtn) delBtn.style.display = hasVoice && !isRecording ? 'inline-flex' : 'none';
+        if (prevBtn) prevBtn.style.display = hasVoice && !isRecording ? 'inline-flex' : 'none';
+
+        if (tapBtn) {
+          tapBtn.textContent = state.voiceOnTap ? 'चालू ✓' : 'बंद';
+          tapBtn.classList.toggle('secondary', !state.voiceOnTap);
+        }
+        if (autoBtn) {
+          autoBtn.textContent = isAutoJapa ? '■ ऑटो-जाप रोकें' : '▶ ऑटो-जाप शुरू करें';
+          autoBtn.classList.toggle('danger', isAutoJapa);
+        }
+        if (vBtn) {
+          vBtn.classList.toggle('on', isAutoJapa || (hasVoice && state.voiceOnTap));
+        }
+      }
+
+      function openVoiceModal() {
+        updateVoiceUI();
+        document.getElementById('voiceModal').classList.add('open');
+      }
+      function closeVoiceModal() {
+        document.getElementById('voiceModal').classList.remove('open');
+      }
+
+      function syncUI() {
+        const mObj = getCurrentMantraObj();
+        curRec = getRecord(state.selectedId);
+        count = curRec.count;
+        mala = curRec.mala;
+        const streaks = computeStreaks();
+
+        document.getElementById('count').textContent = count;
+        document.getElementById('bigNum').textContent = count;
+        document.getElementById('mala').textContent = mala;
+        document.getElementById('todayCount').textContent = Number(state.daily[activeDateKey] || 0);
+        document.getElementById('streakCount').textContent = streaks.current;
+        document.getElementById('totalCount').textContent = getAllTimeTotal();
+
+        let displayMantra = mObj.title;
+        if (Array.isArray(mObj.series) && mObj.series.length > 0) {
+          const idx = count > 0 ? (count - 1) % mObj.series.length : 0;
+          displayMantra = (count > 0 ? (idx + 1) + '. ' : '') + mObj.series[idx];
+        }
+        document.getElementById('mantra').textContent = displayMantra;
+        document.getElementById('activeMantraShort').textContent = mObj.sub || mObj.title.slice(0, 18);
+        updateDateControls();
+
+        document.getElementById('statCurrentMala').textContent = mala;
+        document.getElementById('statTodayTotal').textContent = getTodayTotal();
+        document.getElementById('statStreak').textContent = streaks.current + ' दिन';
+        document.getElementById('statBestStreakLbl').textContent = 'स्ट्रीक (सर्वश्रेष्ठ: ' + streaks.best + ')';
+        document.getElementById('statAllTimeTotal').textContent = getAllTimeTotal();
+        const doneMalas = Math.floor(getTodayTotal() / TOTAL);
+        const goalMalas = state.dailySankalpaMalas || 1;
+        const spTxt = document.getElementById('sankalpaProgressTxt');
+        if (spTxt) spTxt.textContent = doneMalas + ' / ' + goalMalas + ' माला' + (doneMalas >= goalMalas ? ' ✓ पूर्ण' : '');
+        document.querySelectorAll('.sankalpa-btn').forEach(function (b) {
+          b.classList.toggle('secondary', Number(b.getAttribute('data-malas')) !== goalMalas);
+        });
+
+        const sBtn = document.getElementById('soundBtn');
+        sBtn.classList.toggle('on', soundOn);
+        sBtn.textContent = soundOn ? '♪' : '🔇';
+
+        const dBtn = document.getElementById('droneBtn');
+        dBtn.classList.toggle('on', droneOn);
+        updateBreathPulseUI();
+      }
+
+      function renderMantraList() {
+        const container = document.getElementById('mantraList');
+        container.innerHTML = '';
+        const list = getAllMantras();
+        list.forEach(function (m) {
+          const rec = getRecord(m.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mantra-item' + (m.id === state.selectedId ? ' active' : '');
+          btn.innerHTML =
+            '<div>' +
+              '<div class="m-title"></div>' +
+              '<div class="m-sub"></div>' +
+            '</div>' +
+            '<div class="m-badge"></div>';
+          btn.querySelector('.m-title').textContent = m.title;
+          btn.querySelector('.m-sub').textContent = m.sub || 'इष्ट मंत्र';
+          btn.querySelector('.m-badge').textContent = 'माला ' + rec.mala + ' · ' + rec.count + '/108';
+          btn.addEventListener('click', function () {
+            state.selectedId = m.id;
+            saveState();
+            stopAutoJapa();
+            refreshCurrentVoice();
+            syncUI();
+            if (droneOn && !droneNodes) startDrone();
+            renderMantraList();
+            closeMantraModal();
+            toast('मंत्र चुना गया: ' + (m.sub || m.title.slice(0, 20)));
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function doJapa(skipVoicePlay) {
+        curRec = getRecord(state.selectedId);
+        curRec.count += 1;
+        curRec.total = (Number(curRec.total) || 0) + 1;
+
+        const tKey = activeDateKey || todayKey();
+        state.daily[tKey] = (Number(state.daily[tKey]) || 0) + 1;
+
+        let completedMala = false;
+        if (curRec.count > TOTAL) {
+          curRec.count = 1;
+          curRec.mala += 1;
+          completedMala = true;
+          toast('माला ' + (curRec.mala - 1) + ' पूर्ण 🙏 (स्वतः सुरक्षित)');
+        }
+
+        count = curRec.count;
+        mala = curRec.mala;
+        saveState();
+        syncUI();
+        spawnBurstVisual();
+        pulseCoreVisual();
+        if (skipVoicePlay !== true && state.voiceOnTap && currentVoiceUrl) {
+          playSavedVoice();
+        } else {
+          playChime(completedMala);
+        }
+
+        const m = document.getElementById('mantra');
+        m.classList.add('flash');
+        setTimeout(function () { m.classList.remove('flash'); }, 420);
+
+        const big = document.getElementById('countBig');
+        big.classList.add('show');
+        clearTimeout(big._t);
+        big._t = setTimeout(function () { big.classList.remove('show'); }, 920);
+
+        if (navigator.vibrate) {
+          try {
+            if (completedMala || count === TOTAL) {
+              navigator.vibrate([180, 90, 260]);
+            } else if (count === 54) {
+              navigator.vibrate([35, 45, 35]);
+            } else {
+              navigator.vibrate(11);
+            }
+          } catch (e) {}
+        }
+      }
+
+      function openMantraModal() {
+        renderCalendar();
+        renderMantraList();
+        syncUI();
+        document.getElementById('mantraModal').classList.add('open');
+      }
+      function closeMantraModal() {
+        document.getElementById('mantraModal').classList.remove('open');
+      }
+      function openResetModal() {
+        document.getElementById('resetModal').classList.add('open');
+      }
+      function closeResetModal() {
+        document.getElementById('resetModal').classList.remove('open');
+      }
+
+      function exportBackup() {
+        try {
+          const payload = JSON.stringify({
+            app: 'Sri-Yantra-5D-Japa',
+            exportedAt: new Date().toISOString(),
+            state: state
+          }, null, 2);
+          const blob = new Blob([payload], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'sri-yantra-japa-backup-' + todayKey() + '.json';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+          toast('साधना बैकअप (.json) डाउनलोड हो गया ✓');
+        } catch (err) {
+          toast('बैकअप डाउनलोड में त्रुटि');
+        }
+      }
+
+      // Wire canvas pointer events cleanly (multi-touch & drag-safe)
+      let controlsHideTimer = null;
+      function revealControls() {
+        const bBar = document.querySelector('.bottom');
+        const hTxt = document.getElementById('hintText');
+        if (bBar) bBar.classList.add('visible');
+        if (hTxt) hTxt.classList.add('visible');
+        clearTimeout(controlsHideTimer);
+        controlsHideTimer = setTimeout(function () {
+          if (!isAnyModalOpen()) {
+            if (bBar) bBar.classList.remove('visible');
+            if (hTxt) hTxt.classList.remove('visible');
+          }
+        }, 4200);
+      }
+
+      function isAnyModalOpen() {
+        return ['mantraModal', 'resetModal', 'breathModal', 'voiceModal'].some(function (id) {
+          const el = document.getElementById(id);
+          return el && el.classList.contains('open');
+        });
+      }
+
+      const canvas = document.getElementById('yantraCanvas');
+      const activePointers = new Map();
+      let lastPinchDist = 0;
+
+      canvas.addEventListener('pointerdown', function (e) {
+        if (isAnyModalOpen()) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          isDragging = false;
+          return;
+        }
+        if (activePointerId !== null) return;
+        activePointerId = e.pointerId;
+        isDragging = true;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        dragMoved = 0;
+        canvas.style.cursor = 'grabbing';
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+
+      canvas.addEventListener('pointermove', function (e) {
+        if (activePointers.has(e.pointerId)) {
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        }
+        if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (lastPinchDist > 0) {
+            userZoom = Math.max(0.62, Math.min(1.75, userZoom * (dist / lastPinchDist)));
+          }
+          lastPinchDist = dist;
+          dragMoved += 20;
+          return;
+        }
+        if (!isDragging || e.pointerId !== activePointerId) return;
+        const dx = e.clientX - dragStartX;
+        const dy = e.clientY - dragStartY;
+        dragMoved += Math.abs(dx) + Math.abs(dy);
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        velYaw = dx * 0.0052;
+        velPitch = dy * 0.0048;
+        userYaw += velYaw;
+        userPitch += velPitch;
+      });
+
+      canvas.addEventListener('wheel', function (e) {
+        if (isAnyModalOpen()) return;
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.07 : 0.93;
+        userZoom = Math.max(0.62, Math.min(1.75, userZoom * factor));
+      }, { passive: false });
+
+      function endCanvasPointer(e) {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) lastPinchDist = 0;
+        if (!isDragging || e.pointerId !== activePointerId) return;
+        isDragging = false;
+        activePointerId = null;
+        canvas.style.cursor = 'grab';
+        try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+        if (e.type === 'pointerup' && dragMoved < 12 && !liveMode) {
+          revealControls();
+          doJapa();
+        }
+      }
+      canvas.addEventListener('lostpointercapture', function (e) {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) lastPinchDist = 0;
+        if (e.pointerId === activePointerId) {
+          isDragging = false;
+          activePointerId = null;
+          canvas.style.cursor = 'grab';
+        }
+      });
+      window.addEventListener('blur', function () {
+        activePointers.clear();
+        isDragging = false;
+        activePointerId = null;
+        lastPinchDist = 0;
+      });
+      canvas.addEventListener('pointerup', endCanvasPointer);
+      window.addEventListener('deviceorientation', function (e) {
+        if (e.gamma !== null && e.beta !== null) {
+          const targetGY = Math.max(-0.35, Math.min(0.35, (e.gamma || 0) * 0.008));
+          const targetGP = Math.max(-0.22, Math.min(0.22, ((e.beta || 45) - 45) * 0.005));
+          gyroYaw += (targetGY - gyroYaw) * 0.08;
+          gyroPitch += (targetGP - gyroPitch) * 0.08;
+        }
+      }, { passive: true });
+      canvas.addEventListener('pointercancel', endCanvasPointer);
+
+      function toggleDrone() {
+        droneOn = !droneOn;
+        state.droneOn = droneOn;
+        saveState();
+        syncUI();
+        if (droneOn) {
+          startDrone();
+          toast('तानपुरा / ॐ ड्रोन प्रारंभ ॐ');
+        } else {
+          stopDrone(false);
+          toast('तानपुरा / ॐ ड्रोन बंद');
+        }
+      }
+
+      
+
+      document.getElementById('saveReminderBtn').addEventListener('click', async function () {
+        const timeVal = (document.getElementById('reminderTimeInput').value || '06:00').split(':');
+        const hour = Number(timeVal[0]) || 6;
+        const minute = Number(timeVal[1]) || 0;
+        try {
+          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) {
+            const LN = window.Capacitor.Plugins.LocalNotifications;
+            await LN.requestPermissions();
+            await LN.cancel({ notifications: [{ id: 108 }] });
+            await LN.schedule({
+              notifications: [{
+                id: 108,
+                title: 'श्री यंत्र 5D — साधना समय 🙏',
+                body: 'आज का जाप और प्राणायाम प्रारंभ करने का शुभ समय है।',
+                schedule: { on: { hour: hour, minute: minute }, repeats: true }
+              }]
+            });
+            toast('दैनिक रिमाइंडर सेट: ' + String(hour).padStart(2, '0') + ':' + String(minute).padStart(2, '0') + ' ✓');
+            return;
+          }
+        } catch (err) {}
+        toast('रिमाइंडर समय सेव: ' + String(hour).padStart(2, '0') + ':' + String(minute).padStart(2, '0') + ' (Android ऐप में नोटिफ़िकेशन सक्रिय होगा)');
+      });
+
+            document.getElementById('hintText').addEventListener('click', revealControls);
+      document.querySelector('.bottom').addEventListener('pointerdown', revealControls);
+      document.getElementById('japaBtn').addEventListener('click', doJapa);
+      document.getElementById('voiceBtn').addEventListener('click', openVoiceModal);
+      document.getElementById('closeVoiceModalBtn').addEventListener('click', closeVoiceModal);
+      document.getElementById('voiceModal').addEventListener('click', function (e) {
+        if (e.target === document.getElementById('voiceModal')) closeVoiceModal();
+      });
+
+      document.getElementById('voiceRecordBtn').addEventListener('click', async function () {
+        const recBtn = document.getElementById('voiceRecordBtn');
+        if (isRecording && mediaRecorder) {
+          try { mediaRecorder.stop(); } catch (e) {}
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+          toast('इस ब्राउज़र/प्रीव्यू में माइक्रोफ़ोन रिकॉर्डिंग उपलब्ध नहीं है');
+          return;
+        }
+        try {
+          stopAutoJapa();
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          recordedChunks = [];
+          let recOpts = {};
+          if (typeof MediaRecorder.isTypeSupported === 'function') {
+            if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) recOpts = { mimeType: 'audio/webm;codecs=opus' };
+            else if (MediaRecorder.isTypeSupported('audio/mp4')) recOpts = { mimeType: 'audio/mp4' };
+            else if (MediaRecorder.isTypeSupported('audio/webm')) recOpts = { mimeType: 'audio/webm' };
+          }
+          mediaRecorder = new MediaRecorder(stream, recOpts);
+          mediaRecorder.ondataavailable = function (ev) {
+            if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+          };
+          mediaRecorder.onstop = function () {
+            isRecording = false;
+            stream.getTracks().forEach(function (tr) { tr.stop(); });
+            recBtn.textContent = '● रिकॉर्ड प्रारंभ करें';
+            recBtn.classList.remove('danger');
+            const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+            saveVoiceBlob(state.selectedId, blob).then(function (ok) {
+              refreshCurrentVoice();
+              toast(ok ? 'आपकी आवाज़ में मंत्र सेव हो गया ✓' : 'रिकॉर्डिंग सेव करने में त्रुटि');
+            });
+          };
+          isRecording = true;
+          mediaRecorder.start();
+          recBtn.textContent = '■ रिकॉर्डिंग रोकें और सेव करें';
+          recBtn.classList.add('danger');
+          updateVoiceUI();
+        } catch (err) {
+          isRecording = false;
+          toast('माइक्रोफ़ोन अनुमति नहीं मिली — ब्राउज़र सेटिंग में अनुमति दें');
+        }
+      });
+
+      document.getElementById('voicePreviewBtn').addEventListener('click', function () {
+        if (!playSavedVoice()) toast('कोई रिकॉर्डिंग नहीं मिली');
+      });
+
+      document.getElementById('voiceDeleteBtn').addEventListener('click', function () {
+        stopAutoJapa();
+        deleteVoiceBlob(state.selectedId).then(function () {
+          refreshCurrentVoice();
+          toast('रिकॉर्डिंग हटा दी गई');
+        });
+      });
+
+      document.getElementById('voiceOnTapBtn').addEventListener('click', function () {
+        state.voiceOnTap = !state.voiceOnTap;
+        saveState();
+        updateVoiceUI();
+        toast(state.voiceOnTap ? 'हर जाप पर आपकी आवाज़ चलेगी' : 'हर जाप पर आपकी आवाज़ बंद');
+      });
+
+      document.getElementById('voiceAutoBtn').addEventListener('click', function () {
+        if (isAutoJapa) {
+          stopAutoJapa();
+          toast('ऑटो-जाप रोका गया');
+          return;
+        }
+        if (!currentVoiceUrl) {
+          toast('कृपया पहले अपनी आवाज़ में मंत्र रिकॉर्ड करें');
+          return;
+        }
+        isAutoJapa = true;
+        updateVoiceUI();
+        closeVoiceModal();
+        toast('आपकी आवाज़ में अखंड ऑटो-जाप प्रारंभ 🙏');
+        runAutoJapaStep();
+      });
+
+      document.getElementById('breathBtn').addEventListener('click', openBreathModal);
+      document.getElementById('breathHud').addEventListener('click', openBreathModal);
+      document.getElementById('closeBreathModalBtn').addEventListener('click', closeBreathModal);
+      document.getElementById('breathModal').addEventListener('click', function (e) {
+        if (e.target === document.getElementById('breathModal')) closeBreathModal();
+      });
+      document.querySelectorAll('#breathModeGrid .mode-card').forEach(function (card) {
+        card.addEventListener('click', function () {
+          state.breathMode = card.getAttribute('data-bmode') || 'off';
+          breathStartMs = performance.now();
+          lastBreathPhaseIdx = -1;
+          saveState();
+          updateBreathPulseUI();
+          toast(state.breathMode === 'off' ? 'प्राणायाम बंद' : 'प्राणायाम प्रारंभ 🌬️');
+        });
+      });
+      document.getElementById('togglePulseBtn').addEventListener('click', function () {
+        state.pulseOn = !state.pulseOn;
+        saveState();
+        updateBreathPulseUI();
+        toast(state.pulseOn ? 'नाड़ी पल्स रिदम चालू (' + state.pulseBpm + ' BPM)' : 'पल्स रिदम बंद');
+      });
+      document.getElementById('pulseBpmSlider').addEventListener('input', function (e) {
+        state.pulseBpm = Number(e.target.value) || 72;
+        saveState();
+        updateBreathPulseUI();
+      });
+      let bleDevice = null;
+      let bleChar = null;
+
+      function parseBleHeartRate(dataView) {
+        const flags = dataView.getUint8(0);
+        const is16Bit = (flags & 0x01) !== 0;
+        return is16Bit ? dataView.getUint16(1, true) : dataView.getUint8(1);
+      }
+
+      async function toggleBleWatch() {
+        const btn = document.getElementById('bleWatchBtn');
+        const hint = document.getElementById('tapPulseHint');
+
+        if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
+          try { bleDevice.gatt.disconnect(); } catch (e) {}
+          bleDevice = null;
+          bleChar = null;
+          if (btn) btn.textContent = '⌚ स्मार्टवॉच जोड़ें';
+          if (hint) hint.textContent = 'स्मार्टवॉच डिस्कनेक्ट हो गई';
+          toast('स्मार्टवॉच डिस्कनेक्ट');
+          return;
+        }
+
+        if (!navigator.bluetooth) {
+          if (hint) hint.textContent = 'इस ब्राउज़र/प्रीव्यू में Web Bluetooth उपलब्ध नहीं है — Android Chrome/Edge (HTTPS) में खोलें या Tap Tempo उपयोग करें।';
+          toast('Web Bluetooth उपलब्ध नहीं · Tap Tempo उपयोग करें');
+          return;
+        }
+
+        try {
+          if (hint) hint.textContent = 'स्मार्टवॉच खोज रहे हैं... (HR Broadcast चालू रखें)';
+          bleDevice = await navigator.bluetooth.requestDevice({
+            filters: [{ services: ['heart_rate'] }]
+          });
+          bleDevice.addEventListener('gattserverdisconnected', function () {
+            if (btn) btn.textContent = '⌚ स्मार्टवॉच जोड़ें';
+            if (hint) hint.textContent = 'स्मार्टवॉच कनेक्शन टूट गया';
+          });
+          const server = await bleDevice.gatt.connect();
+          const service = await server.getPrimaryService('heart_rate');
+          bleChar = await service.getCharacteristic('heart_rate_measurement');
+          await bleChar.startNotifications();
+          bleChar.addEventListener('characteristicvaluechanged', function (ev) {
+            const bpm = parseBleHeartRate(ev.target.value);
+            if (bpm >= 35 && bpm <= 220) {
+              state.pulseBpm = Math.max(45, Math.min(120, bpm));
+              state.pulseOn = true;
+              saveState();
+              updateBreathPulseUI();
+              const pBpm = document.getElementById('pulseHudBpm');
+              if (pBpm) pBpm.textContent = bpm + ' BPM ⌚';
+              if (hint) hint.textContent = '⌚ लाइव स्मार्टवॉच पल्स: ' + bpm + ' BPM';
+            }
+          });
+          if (btn) btn.textContent = '⌚ स्मार्टवॉच जुड़ी है (हटाएँ)';
+          toast('स्मार्टवॉच सफलतापूर्वक जुड़ गई ⌚');
+        } catch (err) {
+          if (hint) hint.textContent = 'कनेक्शन रद्द या असमर्थित — वॉच में BLE HR Broadcast चालू करें या Tap Tempo उपयोग करें।';
+          toast('वॉच कनेक्ट नहीं हो सकी');
+        }
+      }
+
+      document.getElementById('bleWatchBtn').addEventListener('click', toggleBleWatch);
+
+      document.getElementById('tapPulseBtn').addEventListener('click', function () {
+        const now = performance.now();
+        if (tapTimes.length > 0 && now - tapTimes[tapTimes.length - 1] > 2500) {
+          tapTimes.length = 0;
+        }
+        tapTimes.push(now);
+        if (tapTimes.length > 6) tapTimes.shift();
+        if (tapTimes.length >= 2) {
+          let sum = 0;
+          for (let i = 1; i < tapTimes.length; i++) sum += tapTimes[i] - tapTimes[i - 1];
+          const avgMs = sum / (tapTimes.length - 1);
+          const bpm = Math.max(45, Math.min(120, Math.round(60000 / avgMs)));
+          state.pulseBpm = bpm;
+          state.pulseOn = true;
+          saveState();
+          updateBreathPulseUI();
+          document.getElementById('tapPulseHint').textContent = 'मापा गया: ' + bpm + ' BPM (' + tapTimes.length + ' टैप)';
+        } else {
+          document.getElementById('tapPulseHint').textContent = 'लगातार 3-4 बार टैप करें...';
+        }
+      });
+      document.getElementById('droneBtn').addEventListener('click', toggleDrone);
+      document.getElementById('mantraBtn').addEventListener('click', openMantraModal);
+      document.getElementById('openMantraBtn').addEventListener('click', openMantraModal);
+      document.getElementById('closeMantraModalBtn').addEventListener('click', closeMantraModal);
+
+      document.getElementById('resetBtn').addEventListener('click', openResetModal);
+      document.getElementById('cancelResetBtn').addEventListener('click', closeResetModal);
+      document.getElementById('closeResetModalBtn').addEventListener('click', closeResetModal);
+
+      document.getElementById('confirmResetBeadsBtn').addEventListener('click', function () {
+        stopAutoJapa();
+        curRec = getRecord(state.selectedId);
+        curRec.count = 0;
+        saveState();
+        syncUI();
+        closeResetModal();
+        toast('वर्तमान माला के मनके रीसेट हो गए (0 / 108)');
+      });
+
+      document.getElementById('confirmResetAllBtn').addEventListener('click', function () {
+        stopAutoJapa();
+        state.records[state.selectedId] = { count: 0, mala: 1, total: 0 };
+        saveState();
+        syncUI();
+        closeResetModal();
+        toast('इस मंत्र का रिकॉर्ड रीसेट हो गया');
+      });
+
+      document.getElementById('soundBtn').addEventListener('click', function () {
+        soundOn = !soundOn;
+        state.soundOn = soundOn;
+        saveState();
+        syncUI();
+        toast(soundOn ? 'मनका ध्वनि चालू' : 'मनका ध्वनि बंद');
+        if (soundOn) ensureAudioContext();
+      });
+
+      document.getElementById('addMantraBtn').addEventListener('click', function () {
+        const input = document.getElementById('customMantraInput');
+        const text = (input.value || '').trim();
+        if (!text) {
+          toast('कृपया पहले मंत्र लिखें');
+          return;
+        }
+        const newId = 'custom_' + Date.now();
+        state.customMantras.push({
+          id: newId,
+          title: text,
+          sub: 'निजी इष्ट मंत्र',
+          freq: 528
+        });
+        state.selectedId = newId;
+        input.value = '';
+        stopAutoJapa();
+        saveState();
+        refreshCurrentVoice();
+        syncUI();
+        if (droneOn && !droneNodes) startDrone();
+        renderMantraList();
+        toast('नया मंत्र जोड़ा व चुना गया 🙏');
+      });
+
+      document.getElementById('sadhanaDatePicker').addEventListener('change', function (e) {
+        if (e.target.value) {
+          activeDateKey = e.target.value;
+          renderCalendar();
+          syncUI();
+          toast('तारीख बदली गई: ' + activeDateKey);
+        }
+      });
+
+      document.getElementById('todayDateBtn').addEventListener('click', function () {
+        activeDateKey = todayKey();
+        renderCalendar();
+        syncUI();
+        toast('आज की तारीख (' + activeDateKey + ') चुनी गई');
+      });
+
+      function checkMidnightRollover() {
+        const nowKey = todayKey();
+        if (nowKey !== lastKnownToday) {
+          if (activeDateKey === lastKnownToday) activeDateKey = nowKey;
+          lastKnownToday = nowKey;
+          renderCalendar();
+          syncUI();
+        }
+      }
+      setInterval(checkMidnightRollover, 30000);
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) checkMidnightRollover();
+      });
+
+      document.getElementById('customMantraInput').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          document.getElementById('addMantraBtn').click();
+        }
+      });
+      document.querySelectorAll('.sankalpa-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.dailySankalpaMalas = Number(b.getAttribute('data-malas')) || 1;
+          saveState();
+          syncUI();
+          toast('दैनिक संकल्प सेट: ' + state.dailySankalpaMalas + ' माला 🙏');
+        });
+      });
+
+      // Screen Wake Lock so mobile screen never sleeps during Sadhana / Auto-Japa
+      let wakeLockSentinel = null;
+      async function requestWakeLock() {
+        if (!('wakeLock' in navigator)) return;
+        try {
+          if (!wakeLockSentinel) {
+            wakeLockSentinel = await navigator.wakeLock.request('screen');
+            wakeLockSentinel.addEventListener('release', function () {
+              wakeLockSentinel = null;
+            });
+          }
+        } catch (e) {}
+      }
+      document.addEventListener('pointerdown', requestWakeLock, { passive: true });
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) requestWakeLock();
+      });
+      document.getElementById('exportBtn').addEventListener('click', exportBackup);
+
+      document.getElementById('importBtn').addEventListener('click', function () {
+        document.getElementById('importFile').click();
+      });
+
+      document.getElementById('importFile').addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          try {
+            const data = JSON.parse(String(reader.result || '{}'));
+            const incoming = data.state || data;
+            if (!incoming || typeof incoming !== 'object') throw new Error('Invalid');
+            if (incoming.records && typeof incoming.records === 'object') state.records = incoming.records;
+            if (incoming.daily && typeof incoming.daily === 'object') state.daily = incoming.daily;
+            if (Array.isArray(incoming.customMantras)) state.customMantras = incoming.customMantras;
+            if (typeof incoming.selectedId === 'string') state.selectedId = incoming.selectedId;
+            if (typeof incoming.upiId === 'string') state.upiId = incoming.upiId;
+            if (typeof incoming.upiAmount === 'number' && incoming.upiAmount > 0) state.upiAmount = incoming.upiAmount;
+            if (typeof incoming.breathMode === 'string') state.breathMode = incoming.breathMode;
+            if (typeof incoming.pulseBpm === 'number') state.pulseBpm = Math.max(45, Math.min(120, incoming.pulseBpm));
+            stopAutoJapa();
+            saveState();
+            refreshCurrentVoice();
+            syncUI();
+            renderCalendar();
+            renderMantraList();
+            toast('साधना बैकअप सफलतापूर्वक रिस्टोर हुआ ✓');
+          } catch (err) {
+            toast('अमान्य बैकअप फ़ाइल');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      ['mantraModal', 'resetModal'].forEach(function (id) {
+        const el = document.getElementById(id);
+        el.addEventListener('click', function (e) {
+          if (e.target === el) el.classList.remove('open');
+        });
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (document.getElementById('mantraModal').classList.contains('open') ||
+            document.getElementById('resetModal').classList.contains('open') ||
+            document.getElementById('breathModal').classList.contains('open') ||
+            document.getElementById('voiceModal').classList.contains('open')) {
+          if (e.key === 'Escape') {
+            closeMantraModal();
+            closeResetModal();
+            closeBreathModal();
+            closeVoiceModal();
+          }
+          return;
+        }
+        if (e.code === 'Space' || e.code === 'Enter' || e.key === 'AudioVolumeUp' || e.key === 'AudioVolumeDown' || e.key === 'VolumeUp' || e.key === 'VolumeDown') {
+          if (liveMode) return;
+          e.preventDefault();
+          doJapa();
+        } else if (e.key === 'd' || e.key === 'D') {
+          e.preventDefault();
+          toggleDrone();
+        } else if (e.key === 'b' || e.key === 'B') {
+          e.preventDefault();
+          openBreathModal();
+        } else if (e.key === 'v' || e.key === 'V') {
+          e.preventDefault();
+          openVoiceModal();
+        } else if (e.key === 'l' || e.key === 'L') {
+          e.preventDefault();
+          toggleLiveMode();
+        } else if (e.key === 'Escape' && liveMode) {
+          e.preventDefault();
+          exitLiveMode();
+        } else if (e.key === 'r' || e.key === 'R') {
+          e.preventDefault();
+          userYaw = 0;
+          userPitch = 0.52;
+          userZoom = 1.0;
+          velYaw = 0;
+          velPitch = 0;
+          toast('श्री यंत्र कोण रीसेट ↺');
+        }
+      });
+
+      // =========================================================================
+      // YouTube Live / OBS Stream Mode (16:9 & 9:16 Clean Broadcast View)
+      // =========================================================================
+      let liveMode = false;
+      let livePrevDroneOn = false;
+      let liveMantraTimer = null;
+      let liveBeadTimer = null;
+      let liveMantraIdx = 0;
+
+      function getLivePlaylist() {
+        const all = getAllMantras();
+        const preferred = ['shiv_panchakshari', 'vishnu_dwadash', 'jain_namokar', 'gayatri', 'mahamrityunjaya', 'mahalakshmi', 'sudarshana_mantra', 'navarna_durga', 'hanuman_mool'];
+        const list = preferred
+          .map(function (id) { return all.find(function (m) { return m.id === id; }); })
+          .filter(Boolean);
+        return list.length > 0 ? list : all;
+      }
+
+      function applyLiveMantra(mObj) {
+        if (!mObj) return;
+        document.getElementById('mantra').textContent = mObj.title;
+        document.getElementById('activeMantraShort').textContent = mObj.sub || mObj.title.slice(0, 18);
+      }
+
+      function checkLiveAudioBtn() {
+        const btn = document.getElementById('liveAudioBtn');
+        if (!btn) return;
+        if (liveMode && (!audioCtx || audioCtx.state === 'suspended')) {
+          btn.style.display = 'inline-block';
+        } else {
+          btn.style.display = 'none';
+        }
+      }
+
+      function enterLiveMode(fromUrl) {
+        liveMode = true;
+        document.body.classList.add('live-mode');
+        closeMantraModal();
+        closeResetModal();
+        closeBreathModal();
+        closeVoiceModal();
+        stopAutoJapa();
+
+        const playlist = getLivePlaylist();
+        const curIdx = playlist.findIndex(function (m) { return m.id === state.selectedId; });
+        liveMantraIdx = curIdx >= 0 ? curIdx : 0;
+        applyLiveMantra(playlist[liveMantraIdx]);
+
+        livePrevDroneOn = droneOn;
+        droneOn = true;
+        startDrone();
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().then(checkLiveAudioBtn).catch(checkLiveAudioBtn);
+        }
+        checkLiveAudioBtn();
+
+        clearInterval(liveMantraTimer);
+        liveMantraTimer = setInterval(function () {
+          if (!liveMode) return;
+          const pl = getLivePlaylist();
+          liveMantraIdx = (liveMantraIdx + 1) % pl.length;
+          applyLiveMantra(pl[liveMantraIdx]);
+        }, 45000);
+
+        clearInterval(liveBeadTimer);
+        liveBeadTimer = setInterval(function () {
+          if (!liveMode) return;
+          count = (count % TOTAL) + 1;
+          if (count === 1) mala += 1;
+        }, 4500);
+
+        if (!fromUrl) {
+          toast('🎬 लाइव स्ट्रीम मोड चालू (बाहर निकलने के लिए L या LIVE बैज टैप करें)');
+        }
+      }
+
+      function exitLiveMode() {
+        liveMode = false;
+        document.body.classList.remove('live-mode');
+        clearInterval(liveMantraTimer);
+        clearInterval(liveBeadTimer);
+        liveMantraTimer = null;
+        liveBeadTimer = null;
+        droneOn = livePrevDroneOn;
+        if (!droneOn) stopDrone(false);
+        checkLiveAudioBtn();
+        syncUI();
+        revealControls();
+        toast('सामान्य साधना मोड में वापस');
+      }
+
+      function toggleLiveMode() {
+        if (liveMode) exitLiveMode();
+        else enterLiveMode(false);
+      }
+
+      document.getElementById('liveModeBtn').addEventListener('click', function () {
+        enterLiveMode(false);
+      });
+      document.getElementById('liveBadge').addEventListener('click', exitLiveMode);
+      document.getElementById('liveAudioBtn').addEventListener('click', function () {
+        ensureAudioContext();
+        droneOn = true;
+        startDrone();
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().then(checkLiveAudioBtn).catch(checkLiveAudioBtn);
+        } else {
+          checkLiveAudioBtn();
+        }
+      });
+
+      // =========================================================================
+      // Inline PWA Manifest, Icon & Service Worker Registration
+      // =========================================================================
+      let deferredInstallPrompt = null;
+      (function initPWA() {
+        try {
+          const svgIcon =
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">' +
+            '<rect width="192" height="192" rx="40" fill="#06040F"/>' +
+            '<circle cx="96" cy="96" r="76" fill="none" stroke="#E8A23A" stroke-width="3"/>' +
+            '<polygon points="96,28 156,134 36,134" fill="none" stroke="#F0D78C" stroke-width="3"/>' +
+            '<polygon points="96,164 156,58 36,58" fill="none" stroke="#E8A23A" stroke-width="3"/>' +
+            '<circle cx="96" cy="96" r="10" fill="#FFF3C4"/>' +
+            '</svg>';
+          const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+          document.getElementById('pwaIconLink').href = iconDataUrl;
+          document.getElementById('appleIconLink').href = iconDataUrl;
+
+          const manifestObj = {
+            name: 'Sri Yantra · दिव्य जाप माला व ध्यान',
+            short_name: 'श्री यंत्र जाप',
+            description: 'नवचक्र श्री यंत्र 5D, 108 मनका जाप माला, तानपुरा ड्रोन और ऑफ़लाइन साधना कैलेंडर',
+            start_url: '.',
+            display: 'standalone',
+            background_color: '#06040F',
+            theme_color: '#06040F',
+            icons: [{ src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' }]
+          };
+          const mBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          document.getElementById('pwaManifestLink').href = URL.createObjectURL(mBlob);
+
+          if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+            const swCode =
+              'const CACHE="sri-yantra-5d-v3";' +
+              'self.addEventListener("install",e=>{self.skipWaiting();});' +
+              'self.addEventListener("activate",e=>{e.waitUntil(self.clients.claim());});' +
+              'self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;' +
+              'e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{const c=res.clone();caches.open(CACHE).then(ca=>ca.put(e.request,c));return res;}).catch(()=>caches.match(e.request))));});';
+            const swBlob = new Blob([swCode], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(swBlob);
+            navigator.serviceWorker.register(swUrl).catch(function () {});
+          }
+        } catch (err) {}
+      })();
+
+      syncUI();
+      refreshCurrentVoice();
+      if (new URLSearchParams(window.location.search).get('live') === '1') {
+        enterLiveMode(true);
+      } else {
+        revealControls();
+      }
+
+      // =========================================================================
+      // Authentic Research-Grounded 5D Sri Yantra (Marma Sthana Method, d=360mm)
+      // + 108 High-Pixel Mini Spiral Galaxies in Slow Parikrama + 108 Mala Beads
+      // =========================================================================
+      const ctx = canvas.getContext('2d', { alpha: false });
+      let w = 400;
+      let h = 700;
+      let animId = 0;
+
+      // Balanced Retina DPR (smooth 60 FPS without CPU fill-rate choke) + cached bgGrad
+      let cachedBgGrad = null;
+      function resizeCanvas() {
+        const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2));
+        const rawW = window.innerWidth || document.documentElement.clientWidth || 400;
+        const rawH = window.innerHeight || document.documentElement.clientHeight || 700;
+        w = Math.max(280, rawW);
+        h = Math.max(360, rawH);
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.imageSmoothingEnabled = true;
+        if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'medium';
+        cachedBgGrad = ctx.createRadialGradient(w * 0.5, h * 0.45, 0, w * 0.5, h * 0.45, Math.max(w, h) * 0.78);
+        cachedBgGrad.addColorStop(0, '#160C2E');
+        cachedBgGrad.addColorStop(0.52, '#090516');
+        cachedBgGrad.addColorStop(1, '#04020B');
+      }
+
+      const stars = [];
+      for (let i = 0; i < 320; i++) {
+        stars.push({
+          x: (Math.random() - 0.5) * 12,
+          y: (Math.random() - 0.5) * 12,
+          z: (Math.random() - 0.5) * 12,
+          vx: (Math.random() - 0.5) * 0.0018,
+          vy: (Math.random() - 0.5) * 0.0018,
+          vz: (Math.random() - 0.5) * 0.0018,
+          size: 0.55 + Math.random() * 1.25
+        });
+      }
+
+      // Build 6 High-Pixel Offscreen Spiral Galaxy Sprites (220 micro-stars + logarithmic arms each)
+      const GALAXY_PALETTES = [
+        { core: '#FFFBEB', mid: 'rgba(251, 191, 36, 0.55)', arm1: 'rgba(56, 189, 248, ', arm2: 'rgba(192, 132, 252, ' },
+        { core: '#FFF1F2', mid: 'rgba(244, 114, 182, 0.55)', arm1: 'rgba(244, 114, 182, ', arm2: 'rgba(253, 224, 71, ' },
+        { core: '#F0F9FF', mid: 'rgba(56, 189, 248, 0.55)',  arm1: 'rgba(125, 211, 252, ', arm2: 'rgba(167, 139, 250, ' },
+        { core: '#FEF3C7', mid: 'rgba(251, 146, 60, 0.55)',  arm1: 'rgba(251, 191, 36, ',  arm2: 'rgba(248, 113, 113, ' },
+        { core: '#F5F3FF', mid: 'rgba(167, 139, 250, 0.55)', arm1: 'rgba(192, 132, 252, ', arm2: 'rgba(45, 212, 191, ' },
+        { core: '#ECFDF5', mid: 'rgba(52, 211, 153, 0.50)',  arm1: 'rgba(103, 232, 249, ', arm2: 'rgba(250, 204, 21, ' }
+      ];
+
+      const galaxySprites = GALAXY_PALETTES.map(function (pal, idx) {
+        const sz = 160;
+        const half = sz * 0.5;
+        const maxR = half * 0.88;
+        const off = document.createElement('canvas');
+        off.width = sz;
+        off.height = sz;
+        const gctx = off.getContext('2d');
+        gctx.globalCompositeOperation = 'lighter';
+
+        const arms = (idx % 2 === 0) ? 4 : 3;
+        // Nebular spiral dust lanes
+        for (let n = 0; n < 44; n++) {
+          const arm = n % arms;
+          const frac = (n / 44) * 0.86 + 0.06;
+          const r = frac * maxR;
+          const a = Math.pow(frac, 0.72) * Math.PI * 2.75 + (arm / arms) * Math.PI * 2;
+          const nx = half + Math.cos(a) * r;
+          const ny = half + Math.sin(a) * r;
+          const cr = (0.13 + (1 - frac) * 0.16) * maxR;
+          const ng = gctx.createRadialGradient(nx, ny, 0, nx, ny, cr);
+          const colP = (n % 2 === 0) ? pal.arm1 : pal.arm2;
+          ng.addColorStop(0, colP + ((1 - frac * 0.65) * 0.18).toFixed(3) + ')');
+          ng.addColorStop(1, 'rgba(0,0,0,0)');
+          gctx.fillStyle = ng;
+          gctx.beginPath();
+          gctx.arc(nx, ny, cr, 0, Math.PI * 2);
+          gctx.fill();
+        }
+
+        // Core bulge
+        const cg = gctx.createRadialGradient(half, half, 0, half, half, maxR * 0.42);
+        cg.addColorStop(0, '#FFFFFF');
+        cg.addColorStop(0.18, pal.core);
+        cg.addColorStop(0.48, pal.mid);
+        cg.addColorStop(1, 'rgba(0,0,0,0)');
+        gctx.fillStyle = cg;
+        gctx.beginPath();
+        gctx.arc(half, half, maxR * 0.42, 0, Math.PI * 2);
+        gctx.fill();
+
+        // 220 fine pixel-level spiral star clusters
+        for (let s = 0; s < 220; s++) {
+          const arm = s % arms;
+          const frac = Math.pow(s / 220, 0.85);
+          const r = 1.5 + frac * maxR;
+          const twist = Math.pow(frac, 0.74) * Math.PI * 2.9;
+          const scatter = (Math.sin(s * 12.9898) * 0.5) * (0.16 + 0.28 * frac);
+          const a = twist + (arm / arms) * Math.PI * 2 + scatter;
+          const sx = half + Math.cos(a) * r;
+          const sy = half + Math.sin(a) * r;
+          const alpha = Math.min(0.96, (1 - frac * 0.6) * 0.85);
+          gctx.fillStyle = frac < 0.2 ? 'rgba(255,250,230,' + alpha.toFixed(2) + ')' : ((s % 3 === 0 ? pal.arm2 : pal.arm1) + alpha.toFixed(2) + ')');
+          const sr = (s % 11 === 0 ? 1.55 : 0.75) + (1 - frac) * 0.85;
+          gctx.beginPath();
+          gctx.arc(sx, sy, sr, 0, Math.PI * 2);
+          gctx.fill();
+        }
+        return off;
+      });
+
+      // 108 Mini Spiral Galaxies (अष्टोत्तरशत ब्रह्माण्ड / आकाशगंगाएं) in Slow Parikrama around Sri Yantra
+      const GALAXY_TOTAL = 108;
+      const galaxies = [];
+      for (let i = 0; i < GALAXY_TOTAL; i++) {
+        // Golden-angle & 3-ring distribution around the Sri Yantra
+        const ring = i % 3;
+        const baseOrbitR = 3.55 + ring * 0.95 + (i % 7) * 0.14;
+        const orbitAngle = (i / GALAXY_TOTAL) * Math.PI * 2 + ring * 0.21;
+        const yBand = ((i % 9) - 4) * 0.42 + Math.sin(i * 1.7) * 0.25;
+        galaxies.push({
+          orbitR: baseOrbitR,
+          orbitAngle: orbitAngle,
+          cy: yBand,
+          size: 0.22 + (i % 5) * 0.045,
+          aspect: 0.42 + (i % 4) * 0.12,
+          tiltAngle: (i * 0.618 * Math.PI) % (Math.PI * 2),
+          spinSpeed: -(0.055 + (i % 5) * 0.012), // Slow meditative trailing-arm astrophysical rotation
+          spriteIdx: i % galaxySprites.length
+        });
+      }
+
+      function project3D(x, y, z, pitch, camX, camY) {
+        const cp = Math.cos(pitch), sp = Math.sin(pitch);
+        const y1 = y * cp - z * sp;
+        const z1 = y * sp + z * cp;
+
+        const rx = x - camX;
+        const ry = y1 - camY - 0.04;
+        const rz = z1 + 5.85;
+        if (rz <= 0.22) return null;
+        const fov = Math.min(w, h) * 1.06 * userZoom;
+        return {
+          sx: w * 0.5 + (rx / rz) * fov,
+          sy: h * 0.49 - (ry / rz) * fov,
+          scale: Math.max(1, fov / rz),
+          depth: rz
+        };
+      }
+
+      function rotY(x, z, a) {
+        const c = Math.cos(a), s = Math.sin(a);
+        return [x * c - z * s, x * s + z * c];
+      }
+
+      // =========================================================================
+      // Research-Grounded Sri Yantra Coordinates (Marma Sthana Method, d = 360 mm)
+      // Elevated into Tall 3D Sumeru / Mahameru Pyramid (y from -0.34 to +0.86)
+      // =========================================================================
+      const R_INNER = 0.92;
+      function normX(mmX) { return (mmX / 180.0) * R_INNER; }
+      function normZ(mmY) { return ((mmY - 180.0) / 180.0) * R_INNER; }
+
+      // Scriptural Avarana Colors (Mantra Mahodadhi / Tantric Texts) for all 9 Triangles:
+      // 4th Avarana (14 Outer Triangles - Kuja/Shani): Glowworm Emerald Green
+      // 5th Avarana (10 Outer-Mid Triangles - Chandra/Rahu): Japakusuma Hibiscus Red
+      // 6th Avarana (10 Inner-Mid Triangles - Ravi/Ketu): Luminous 1000-Suns Blue
+      // 7th Avarana (8 Inner Triangles - Budha/Shukra): Dadimi Pomegranate Deep Red
+      // 8th Avarana (1 Innermost Triangle - Guru): Pure Sattva White
+      const RAW_TRIANGLES_MM = [
+        // 5 Downward-pointing Shakti Triangles
+        { name: 'Kuja',    topY: 240.00, botY: 0.00,   halfW: 169.71, dir: 'down', y: 0.16, col: 'rgba(52, 211, 153, 0.96)',  fill: 'rgba(16, 185, 129, 0.085)', lw: 1.65 },
+        { name: 'Chandra', topY: 275.75, botY: 60.00,  halfW: 117.44, dir: 'down', y: 0.28, col: 'rgba(251, 113, 133, 0.96)', fill: 'rgba(225, 29, 72, 0.085)',  lw: 1.60 },
+        { name: 'Ravi',    topY: 320.00, botY: 166.50, halfW: 96.66,  dir: 'down', y: 0.40, col: 'rgba(56, 189, 248, 0.96)',  fill: 'rgba(14, 165, 233, 0.085)', lw: 1.60 },
+        { name: 'Budha',   topY: 216.46, botY: 96.59,  halfW: 59.90,  dir: 'down', y: 0.54, col: 'rgba(244, 63, 94, 0.98)',   fill: 'rgba(225, 29, 72, 0.11)',   lw: 1.65 },
+        { name: 'Guru',    topY: 198.15, botY: 144.00, halfW: 41.18,  dir: 'down', y: 0.68, col: 'rgba(255, 255, 255, 1.0)',  fill: 'rgba(255, 255, 255, 0.16)', lw: 1.85 },
+        // 4 Upward-pointing Shiva Triangles
+        { name: 'Shani',   topY: 360.00, botY: 144.00, halfW: 176.36, dir: 'up',   y: 0.22, col: 'rgba(52, 211, 153, 0.96)',  fill: 'rgba(16, 185, 129, 0.085)', lw: 1.65 },
+        { name: 'Rahu',    topY: 320.00, botY: 96.59,  halfW: 129.25, dir: 'up',   y: 0.34, col: 'rgba(251, 113, 133, 0.96)', fill: 'rgba(225, 29, 72, 0.085)',  lw: 1.60 },
+        { name: 'Ketu',    topY: 240.00, botY: 60.00,  halfW: 85.93,  dir: 'up',   y: 0.47, col: 'rgba(56, 189, 248, 0.96)',  fill: 'rgba(14, 165, 233, 0.085)', lw: 1.60 },
+        { name: 'Shukra',  topY: 275.75, botY: 166.50, halfW: 57.97,  dir: 'up',   y: 0.61, col: 'rgba(244, 63, 94, 0.98)',   fill: 'rgba(225, 29, 72, 0.11)',   lw: 1.65 }
+      ];
+
+      const SRI_TRIANGLES = RAW_TRIANGLES_MM.map(function (t) {
+        const baseZ = normZ(t.dir === 'down' ? t.topY : t.botY);
+        const apexZ = normZ(t.dir === 'down' ? t.botY : t.topY);
+        const hw = normX(t.halfW);
+        return {
+          pts: [[0, apexZ], [-hw, baseZ], [hw, baseZ]],
+          y: t.y,
+          col: t.col,
+          fill: t.fill,
+          lw: t.lw
+        };
+      });
+
+      // Exact 18 Marma Sthanas (Table 1 coordinates in mm for d = 360 mm)
+      const RAW_MARMAS_MM = [
+        [-68.79, 275.75], [68.79, 275.75],
+        [-97.98, 240.00], [97.98, 240.00],
+        [-46.28, 240.00], [46.28, 240.00],
+        [-31.46, 216.46], [31.46, 216.46],
+        [-19.93, 198.15], [19.93, 198.15],
+        [-34.97, 166.50], [34.97, 166.50],
+        [-101.82, 144.00], [101.82, 144.00],
+        [-45.72, 144.00], [45.72, 144.00],
+        [-68.30, 96.59],  [68.30, 96.59]
+      ];
+      const MARMA_NODES = RAW_MARMAS_MM.map(function (pt) {
+        return [normX(pt[0]), normZ(pt[1])];
+      });
+
+      const BINDU_Z = normZ(189.0);
+      const BINDU_Y = 0.84;
+
+      function buildBhupuraPath(r, gateW, gateD) {
+        const h = r;
+        const g = gateW;
+        const d = gateD;
+        return [
+          [-h, h], [-g, h], [-g, h + d], [-g * 1.45, h + d], [-g * 1.45, h + d * 1.55],
+          [g * 1.45, h + d * 1.55], [g * 1.45, h + d], [g, h + d], [g, h], [h, h],
+          [h, g], [h + d, g], [h + d, g * 1.45], [h + d * 1.55, g * 1.45],
+          [h + d * 1.55, -g * 1.45], [h + d, -g * 1.45], [h + d, -g], [h, -g], [h, -h],
+          [g, -h], [g, -h - d], [g * 1.45, -h - d], [g * 1.45, -h - d * 1.55],
+          [-g * 1.45, -h - d * 1.55], [-g * 1.45, -h - d], [-g, -h - d], [-g, -h], [-h, -h],
+          [-h, -g], [-h - d, -g], [-h - d, -g * 1.45], [-h - d * 1.55, -g * 1.45],
+          [-h - d * 1.55, g * 1.45], [-h - d, g * 1.45], [-h - d, g], [-h, g], [-h, h]
+        ];
+      }
+
+      const BHUPURA_OUTER = buildBhupuraPath(1.66, 0.22, 0.14);
+      const BHUPURA_MID   = buildBhupuraPath(1.60, 0.18, 0.12);
+      const BHUPURA_INNER = buildBhupuraPath(1.54, 0.14, 0.10);
+
+      const beadGlowCache = {};
+      function getBeadGlowSprite(kind) {
+        if (beadGlowCache[kind]) return beadGlowCache[kind];
+        const c = document.createElement('canvas');
+        c.width = 64; c.height = 64;
+        const g = c.getContext('2d');
+        const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        const col = kind === 'latest'
+          ? 'rgba(255, 250, 220, 0.95)'
+          : (kind === 'sumeru' ? 'rgba(255, 215, 110, 0.85)' : 'rgba(232, 162, 58, 0.65)');
+        grad.addColorStop(0, col);
+        grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 64, 64);
+        beadGlowCache[kind] = c;
+        return c;
+      }
+
+      const t0 = performance.now();
+      let lastCometTime = 0;
+
+      function animateFrame(now) {
+        animId = requestAnimationFrame(animateFrame);
+        try {
+          if (window.innerWidth > 200 && Math.abs(w - window.innerWidth) > 4) {
+            resizeCanvas();
+          }
+          const t = ((now || performance.now()) - t0) * 0.001;
+          coreBoost += (1 - coreBoost) * 0.08;
+
+          // Smooth 360-degree VR rotational inertia when user releases drag
+          if (!isDragging) {
+            userYaw += velYaw;
+            userPitch += velPitch;
+            velYaw *= 0.94;
+            velPitch *= 0.94;
+          }
+
+          // Spawn periodic celestial Dhumketu every ~7 seconds
+          if (t - lastCometTime > 7.2) {
+            lastCometTime = t;
+            spawnDhumketu(false);
+          }
+
+          // Deep-space background fill (cached gradient)
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.fillStyle = cachedBgGrad || '#090516';
+          ctx.fillRect(0, 0, w, h);
+
+          const camX = Math.sin(t * 0.18) * 0.16 + gyroYaw * 0.75;
+          const camY = Math.cos(t * 0.14) * 0.08 + gyroPitch * 0.65;
+          // True Clockwise Pradakshina (दक्षिणावर्त परिक्रमा when viewed from above +Y): negative angular step moves +X (East) -> -Z (South/Front) -> -X (West) -> +Z (North/Back)
+          const yRot = -t * 0.025 + userYaw + gyroYaw;
+          const bRot = -t * 0.018 + userYaw * 0.85 + gyroYaw * 0.85;
+          const pitch = userPitch + gyroPitch + Math.sin(t * 0.22) * 0.03;
+
+          // Modulate 136.10 Hz Cosmic Om resonance when galaxies & Sri Yantra spin
+          if (droneNodes && droneNodes.lpFilter && audioCtx) {
+            const spinBoost = Math.min(420, Math.abs(velYaw) * 9500);
+            droneNodes.lpFilter.frequency.setTargetAtTime(540 + spinBoost, audioCtx.currentTime, 0.08);
+          }
+
+          ctx.globalCompositeOperation = 'lighter';
+
+          // ===================================================================
+          // Subtle Luminous Bhagwan Vishnu Viraat Roop (ज्योतिर्मय विराट विश्वरूप आभा)
+          // ===================================================================
+          (function drawVishnuViraatPrakash() {
+            const vp = project3D(0, 0.78, 1.35, pitch * 0.45, camX * 0.5, camY * 0.5);
+            if (!vp) return;
+            const sc = vp.scale * 0.95;
+            const pulseA = 0.82 + Math.sin(t * 0.9) * 0.18;
+
+            ctx.save();
+            ctx.translate(vp.sx, vp.sy);
+
+            // 1. Cosmic Vishwaroopa Aura (Golden-Sapphire Brahmanda Halo)
+            const bodyAura = ctx.createRadialGradient(0, 0, sc * 0.05, 0, 0, sc * 1.75);
+            bodyAura.addColorStop(0, 'rgba(255, 244, 195, ' + (0.15 * pulseA).toFixed(3) + ')');
+            bodyAura.addColorStop(0.28, 'rgba(251, 191, 36, ' + (0.095 * pulseA).toFixed(3) + ')');
+            bodyAura.addColorStop(0.58, 'rgba(56, 189, 248, ' + (0.065 * pulseA).toFixed(3) + ')');
+            bodyAura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = bodyAura;
+            ctx.beginPath();
+            ctx.arc(0, 0, sc * 1.75, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 2. Sahasra-Kiran Crown & Ananta-Shesha 7-Rayed Canopy of Light
+            for (let k = -6; k <= 6; k++) {
+              const rayA = -Math.PI * 0.5 + k * 0.14 + Math.sin(t * 0.4 + k) * 0.015;
+              const rLen = sc * (1.35 - Math.abs(k) * 0.055);
+              const rg = ctx.createLinearGradient(0, -sc * 0.25, Math.cos(rayA) * rLen, -sc * 0.25 + Math.sin(rayA) * rLen);
+              rg.addColorStop(0, 'rgba(255, 238, 170, ' + (0.11 * pulseA).toFixed(3) + ')');
+              rg.addColorStop(0.55, 'rgba(125, 211, 252, ' + (0.05 * pulseA).toFixed(3) + ')');
+              rg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+              ctx.strokeStyle = rg;
+              ctx.lineWidth = sc * 0.085;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(0, -sc * 0.22);
+              ctx.lineTo(Math.cos(rayA) * rLen, -sc * 0.22 + Math.sin(rayA) * rLen);
+              ctx.stroke();
+            }
+
+            // 3. Ethereal Luminous Head, Kirita-Mukuta (Crown) & Chaturbhuja Light Arcs
+            ctx.strokeStyle = 'rgba(255, 235, 165, ' + (0.13 * pulseA).toFixed(3) + ')';
+            ctx.lineWidth = 1.4;
+            // Mukuta & Shoulders silhouette in pure light
+            ctx.beginPath();
+            ctx.moveTo(-sc * 0.52, sc * 0.18);
+            ctx.quadraticCurveTo(-sc * 0.24, -sc * 0.08, -sc * 0.13, -sc * 0.34);
+            ctx.lineTo(0, -sc * 0.68);
+            ctx.lineTo(sc * 0.13, -sc * 0.34);
+            ctx.quadraticCurveTo(sc * 0.24, -sc * 0.08, sc * 0.52, sc * 0.18);
+            ctx.stroke();
+
+            // Upper Left & Right Chaturbhuja Light Streams holding Sudarshana Chakra & Shankha Glow
+            const chX = sc * 0.78, chY = -sc * 0.18;
+            const shX = -sc * 0.78, shY = -sc * 0.18;
+
+            // Authentic Scriptural Sudarshana Chakra (Ahirbudhnya Samhita / Bhagavatam 3.21.18 / Vamana Purana 82.23):
+            // Central Shatkona (Hexagram), Trinabhi (3 Naves), 12 Aditya Spokes, Counter-Rotating Discs & Serrated Solar Jwala Rim
+            ctx.save();
+            ctx.translate(chX, chY);
+            const chR = sc * 0.21 * (0.94 + (coreBoost - 1) * 0.22);
+
+            // Solar Corona Prabha-Mandala Glow
+            const chGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, chR * 1.55);
+            chGrad.addColorStop(0, 'rgba(255, 252, 230, ' + (0.42 * pulseA).toFixed(3) + ')');
+            chGrad.addColorStop(0.38, 'rgba(251, 191, 36, ' + (0.22 * pulseA).toFixed(3) + ')');
+            chGrad.addColorStop(0.72, 'rgba(244, 63, 94, ' + (0.10 * pulseA).toFixed(3) + ')');
+            chGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = chGrad;
+            ctx.beginPath();
+            ctx.arc(0, 0, chR * 1.55, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Outer Disc: Clockwise High-Speed Rotation with Serrated Solar Flame Teeth & 12 Aditya Spokes
+            ctx.save();
+            ctx.rotate(t * 2.4);
+            ctx.strokeStyle = 'rgba(255, 225, 130, ' + (0.34 * pulseA).toFixed(3) + ')';
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            const teeth = 36; // Serrated Jwala teeth representing 108/360 solar edges
+            for (let j = 0; j < teeth; j++) {
+              const a0 = (j / teeth) * Math.PI * 2;
+              const aMid = ((j + 0.35) / teeth) * Math.PI * 2;
+              const a1 = ((j + 1) / teeth) * Math.PI * 2;
+              if (j === 0) ctx.moveTo(Math.cos(a0) * chR, Math.sin(a0) * chR);
+              ctx.lineTo(Math.cos(aMid) * (chR * 1.22), Math.sin(aMid) * (chR * 1.22));
+              ctx.lineTo(Math.cos(a1) * chR, Math.sin(a1) * chR);
+            }
+            ctx.closePath();
+            ctx.stroke();
+
+            // Trinabhi (3 Concentric Naves) & 12 Spokes (Dwadashara - 12 Adityas)
+            [0.32, 0.64, 1.0].forEach(function (frac) {
+              ctx.beginPath();
+              ctx.arc(0, 0, chR * frac, 0, Math.PI * 2);
+              ctx.stroke();
+            });
+            ctx.beginPath();
+            for (let s = 0; s < 12; s++) {
+              const sa = (s / 12) * Math.PI * 2;
+              ctx.moveTo(Math.cos(sa) * chR * 0.32, Math.sin(sa) * chR * 0.32);
+              ctx.lineTo(Math.cos(sa) * chR, Math.sin(sa) * chR);
+            }
+            ctx.stroke();
+            ctx.restore();
+
+            // Inner Disc: Counter-Rotating Shatkona (6-Pointed Star of Agni & Soma Triangles)
+            ctx.save();
+            ctx.rotate(-t * 1.6);
+            ctx.strokeStyle = 'rgba(255, 248, 220, ' + (0.40 * pulseA).toFixed(3) + ')';
+            ctx.lineWidth = 1.15;
+            const shatR = chR * 0.58;
+            for (let tri = 0; tri < 2; tri++) {
+              ctx.beginPath();
+              for (let v = 0; v <= 3; v++) {
+                const va = tri * (Math.PI / 3) + (v / 3) * Math.PI * 2;
+                const vx = Math.cos(va) * shatR;
+                const vy = Math.sin(va) * shatR;
+                if (v === 0) ctx.moveTo(vx, vy);
+                else ctx.lineTo(vx, vy);
+              }
+              ctx.stroke();
+            }
+            ctx.restore();
+
+            // Central Sudarshana Bindu
+            ctx.fillStyle = 'rgba(255, 255, 255, ' + (0.65 * pulseA).toFixed(3) + ')';
+            ctx.beginPath();
+            ctx.arc(0, 0, Math.max(1.5, chR * 0.11), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // Divya Panchajanya Shankha Light Spiral (Left Upper Hand)
+            ctx.save();
+            ctx.translate(shX, shY);
+            const shR = sc * 0.15;
+            const shGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, shR * 1.4);
+            shGrad.addColorStop(0, 'rgba(240, 249, 255, ' + (0.28 * pulseA).toFixed(3) + ')');
+            shGrad.addColorStop(0.55, 'rgba(125, 211, 252, ' + (0.12 * pulseA).toFixed(3) + ')');
+            shGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = shGrad;
+            ctx.beginPath();
+            ctx.arc(0, 0, shR * 1.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(186, 230, 253, ' + (0.22 * pulseA).toFixed(3) + ')';
+            ctx.lineWidth = 1.05;
+            ctx.beginPath();
+            for (let a = 0; a < Math.PI * 3.2; a += 0.2) {
+              const sr = (a / (Math.PI * 3.2)) * shR;
+              const px = Math.cos(a - t * 0.6) * sr;
+              const py = Math.sin(a - t * 0.6) * sr * 0.78;
+              if (a === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.restore();
+          })();
+
+          // 108 Mini Spiral Galaxies in Fixed, Steady Clockwise Parikrama (Independent of Hand Drag)
+          const parikramaAngle = -t * 0.010;
+          const fixedGalaxyPitch = 0.42;
+          const projectedGalaxies = [];
+          for (let gIdx = 0; gIdx < galaxies.length; gIdx++) {
+            const g = galaxies[gIdx];
+            const orbA = g.orbitAngle + parikramaAngle;
+            const gcx = Math.cos(orbA) * g.orbitR;
+            const gcz = Math.sin(orbA) * g.orbitR + 1.85;
+            const gcy = g.cy + Math.sin(t * 0.18 + gIdx * 0.7) * 0.08;
+            const gp = project3D(gcx, gcy, gcz, fixedGalaxyPitch, camX * 0.35, camY * 0.35);
+            if (gp) projectedGalaxies.push({ g: g, gp: gp });
+          }
+          projectedGalaxies.sort(function (a, b) { return b.gp.depth - a.gp.depth; });
+          for (let k = 0; k < projectedGalaxies.length; k++) {
+            const g = projectedGalaxies[k].g;
+            const gp = projectedGalaxies[k].gp;
+            const drawR = Math.max(8, gp.scale * g.size);
+            const sprite = galaxySprites[g.spriteIdx];
+            ctx.save();
+            ctx.translate(gp.sx, gp.sy);
+            ctx.rotate(g.tiltAngle);
+            ctx.scale(1, g.aspect);
+            ctx.rotate(t * g.spinSpeed);
+            ctx.globalAlpha = Math.min(0.92, Math.max(0.28, 4.1 / gp.depth));
+            ctx.drawImage(sprite, -drawR, -drawR, drawR * 2, drawR * 2);
+            ctx.restore();
+          }
+
+          // Celestial Dhumketu (धूमकेतु / दिव्य उल्का-ज्योति) with Glowing Coma & Curved Tail
+          for (let dIdx = dhumketus.length - 1; dIdx >= 0; dIdx--) {
+            const dk = dhumketus[dIdx];
+            dk.x += dk.vx;
+            dk.y += dk.vy;
+            dk.z += dk.vz;
+            dk.life -= 0.0085;
+            dk.trail.push({ x: dk.x, y: dk.y, z: dk.z });
+            if (dk.trail.length > dk.maxTrail) dk.trail.shift();
+            if (dk.life <= 0 || Math.abs(dk.x) > 7.5) {
+              dhumketus.splice(dIdx, 1);
+              continue;
+            }
+            for (let ti = 1; ti < dk.trail.length; ti++) {
+              const p0 = project3D(dk.trail[ti - 1].x, dk.trail[ti - 1].y, dk.trail[ti - 1].z, pitch * 0.6, camX, camY);
+              const p1 = project3D(dk.trail[ti].x, dk.trail[ti].y, dk.trail[ti].z, pitch * 0.6, camX, camY);
+              if (!p0 || !p1) continue;
+              const frac = ti / dk.trail.length;
+              const alpha = frac * dk.life * 0.75;
+              ctx.strokeStyle = dk.cyan
+                ? 'rgba(125, 211, 252, ' + alpha.toFixed(3) + ')'
+                : 'rgba(253, 224, 71, ' + alpha.toFixed(3) + ')';
+              ctx.lineWidth = Math.max(0.6, frac * 2.8);
+              ctx.beginPath();
+              ctx.moveTo(p0.sx, p0.sy);
+              ctx.lineTo(p1.sx, p1.sy);
+              ctx.stroke();
+            }
+            const headP = project3D(dk.x, dk.y, dk.z, pitch * 0.6, camX, camY);
+            if (headP) {
+              const hr = Math.max(4, headP.scale * 0.065);
+              const hg = ctx.createRadialGradient(headP.sx, headP.sy, 0, headP.sx, headP.sy, hr);
+              hg.addColorStop(0, 'rgba(255, 255, 255, ' + Math.min(1, dk.life * 1.2).toFixed(2) + ')');
+              hg.addColorStop(0.4, dk.cyan ? 'rgba(56, 189, 248, ' + (dk.life * 0.65).toFixed(2) + ')' : 'rgba(251, 191, 36, ' + (dk.life * 0.65).toFixed(2) + ')');
+              hg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+              ctx.fillStyle = hg;
+              ctx.beginPath();
+              ctx.arc(headP.sx, headP.sy, hr, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          // 5D Tesseract / Merkaba Hyper-Dimensional Energy Cage
+          (function draw5DMerkaba() {
+            const wAngle = t * 0.35;
+            const cw = Math.cos(wAngle), sw = Math.sin(wAngle);
+            const tetraA = [[0, 1.25, 0, 0.45], [1.0, -0.55, 0.85, -0.45], [-1.0, -0.55, 0.85, -0.45], [0, -0.55, -1.05, 0.45]];
+            const tetraB = [[0, -1.05, 0, -0.45], [1.0, 0.65, -0.85, 0.45], [-1.0, 0.65, -0.85, 0.45], [0, 0.65, 1.05, -0.45]];
+            function proj5D(v) {
+              const x0 = v[0], y0 = v[1], z0 = v[2], w0 = v[3];
+              const xw = x0 * cw - w0 * sw;
+              const ww = x0 * sw + w0 * cw;
+              const hyperScale = 2.4 / (2.4 - ww * 0.45);
+              const r = rotY(xw * hyperScale, z0 * hyperScale, yRot * 0.55);
+              return project3D(r[0], y0 * hyperScale * 0.58 + 0.18, r[1], pitch, camX, camY);
+            }
+            [
+              { pts: tetraA, col: 'rgba(125, 211, 252, 0.38)' },
+              { pts: tetraB, col: 'rgba(244, 114, 182, 0.34)' }
+            ].forEach(function (tet) {
+              const pr = tet.pts.map(proj5D);
+              ctx.strokeStyle = tet.col;
+              ctx.lineWidth = 1.2;
+              for (let i = 0; i < 4; i++) {
+                for (let j = i + 1; j < 4; j++) {
+                  if (!pr[i] || !pr[j]) continue;
+                  ctx.beginPath();
+                  ctx.moveTo(pr[i].sx, pr[i].sy);
+                  ctx.lineTo(pr[j].sx, pr[j].sy);
+                  ctx.stroke();
+                }
+              }
+            });
+          })();
+
+          // VR 3D Depth-Streaming Starfield (stars move through Z-depth for true VR immersion)
+          for (let i = 0; i < stars.length; i++) {
+            const st = stars[i];
+            st.x += st.vx;
+            st.y += st.vy;
+            st.z -= 0.0085; // Approach camera for VR depth feel
+            if (st.x > 6.0) st.x = -6.0; if (st.x < -6.0) st.x = 6.0;
+            if (st.y > 6.0) st.y = -6.0; if (st.y < -6.0) st.y = 6.0;
+            if (st.z < -4.8) st.z = 6.0;
+            const p = project3D(st.x, st.y, st.z, pitch * 0.5, camX, camY);
+            if (p) {
+              const depthAlpha = Math.min(0.78, Math.max(0.15, 2.6 / p.depth));
+              ctx.fillStyle = 'rgba(240, 215, 140, ' + depthAlpha.toFixed(2) + ')';
+              ctx.beginPath();
+              ctx.arc(p.sx, p.sy, Math.max(0.55, (p.scale * 0.009) * st.size), 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          function draw3DCircle(radius, yLevel, stroke, lw) {
+            ctx.strokeStyle = stroke;
+            ctx.lineWidth = lw || 1.15;
+            ctx.beginPath();
+            const segs = 96;
+            for (let i = 0; i <= segs; i++) {
+              const a = (i / segs) * Math.PI * 2;
+              const r = rotY(Math.cos(a) * radius, Math.sin(a) * radius, yRot);
+              const p = project3D(r[0], yLevel, r[1], pitch, camX, camY);
+              if (!p) continue;
+              if (i === 0) ctx.moveTo(p.sx, p.sy);
+              else ctx.lineTo(p.sx, p.sy);
+            }
+            ctx.stroke();
+          }
+
+          function draw3DPolygon(pts, yLevel, rotAngle, stroke, lw, fillStyle) {
+            ctx.strokeStyle = stroke;
+            ctx.lineWidth = lw || 1.25;
+            ctx.beginPath();
+            for (let i = 0; i < pts.length; i++) {
+              const r = rotY(pts[i][0], pts[i][1], rotAngle);
+              const p = project3D(r[0], yLevel, r[1], pitch, camX, camY);
+              if (!p) continue;
+              if (i === 0) ctx.moveTo(p.sx, p.sy);
+              else ctx.lineTo(p.sx, p.sy);
+            }
+            ctx.closePath();
+            if (fillStyle) {
+              ctx.fillStyle = fillStyle;
+              ctx.fill();
+            }
+            ctx.stroke();
+          }
+
+          // 5D Dimensional Vortex Rings beneath Tall Sumeru Sri Yantra
+          for (let v = 0; v < 5; v++) {
+            const vr = 0.75 + v * 0.48;
+            const vy = -0.44 - v * 0.09 + Math.sin(t * 1.2 + v) * 0.025;
+            draw3DCircle(vr, vy, (v % 2 === 0 ? 'rgba(192, 132, 252, ' : 'rgba(251, 191, 36, ') + (0.34 - v * 0.04) + ')', 1.35);
+          }
+
+          // 1. Bhupura (1st Avarana: Outer=White, Middle=Rising-Sun Orange-Red, Inner=Butter-Yellow)
+          draw3DPolygon(BHUPURA_OUTER, -0.32, yRot, 'rgba(255, 255, 255, 0.94)', 1.75);
+          draw3DPolygon(BHUPURA_MID,   -0.28, yRot, 'rgba(255, 102, 51, 0.92)',  1.45);
+          draw3DPolygon(BHUPURA_INNER, -0.24, yRot, 'rgba(253, 224, 71, 0.92)',  1.35);
+
+          // 3D Sumeru Pyramidal Structural Ribs (connecting Bhupura/Lotus base up to Bindu Peak)
+          const binduWorld = rotY(0, BINDU_Z, yRot);
+          const binduProj = project3D(binduWorld[0], BINDU_Y, binduWorld[1], pitch, camX, camY);
+          if (binduProj) {
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.22)';
+            ctx.lineWidth = 1.05;
+            for (let rIdx = 0; rIdx < 8; rIdx++) {
+              const ra = yRot + (rIdx / 8) * Math.PI * 2;
+              const pBase = project3D(Math.cos(ra) * 1.41, -0.15, Math.sin(ra) * 1.41, pitch, camX, camY);
+              const pMid  = project3D(Math.cos(ra) * R_INNER, 0.12, Math.sin(ra) * R_INNER, pitch, camX, camY);
+              if (pBase && pMid) {
+                ctx.beginPath();
+                ctx.moveTo(pBase.sx, pBase.sy);
+                ctx.lineTo(pMid.sx, pMid.sy);
+                ctx.lineTo(binduProj.sx, binduProj.sy);
+                ctx.stroke();
+              }
+            }
+          }
+
+          // 2. Trivritta & Mekhala Stepped Meru Rings
+          draw3DCircle(1.49, -0.20, 'rgba(255, 210, 95, 0.62)', 1.3);
+          draw3DCircle(1.45, -0.17, 'rgba(232, 162, 58, 0.54)', 1.2);
+          draw3DCircle(1.41, -0.14, 'rgba(240, 215, 140, 0.64)', 1.25);
+          draw3DCircle(1.16, -0.02, 'rgba(232, 162, 58, 0.68)', 1.3);
+          draw3DCircle(R_INNER, 0.12, 'rgba(255, 232, 155, 0.88)', 1.5);
+
+          // 3. 3D Elevated Lotus Petals (tips curve upward along the Sumeru slope!)
+          function drawLotusRing(petals, rIn, rOut, yIn, yOut, rotBase, strokeCol, fillCol) {
+            const halfStep = Math.PI / petals;
+            const yMid = (yIn + yOut) * 0.5;
+            for (let i = 0; i < petals; i++) {
+              const midA = rotBase + (i / petals) * Math.PI * 2;
+              const a1 = midA - halfStep * 0.92;
+              const a2 = midA + halfStep * 0.92;
+              const c1 = midA - halfStep * 0.45;
+              const c2 = midA + halfStep * 0.45;
+
+              const pStart = project3D(Math.cos(a1) * rIn, yIn, Math.sin(a1) * rIn, pitch, camX, camY);
+              const pCtrl1 = project3D(Math.cos(c1) * (rIn + (rOut - rIn) * 0.65), yMid, Math.sin(c1) * (rIn + (rOut - rIn) * 0.65), pitch, camX, camY);
+              const pTip   = project3D(Math.cos(midA) * rOut, yOut, Math.sin(midA) * rOut, pitch, camX, camY);
+              const pCtrl2 = project3D(Math.cos(c2) * (rIn + (rOut - rIn) * 0.65), yMid, Math.sin(c2) * (rIn + (rOut - rIn) * 0.65), pitch, camX, camY);
+              const pEnd   = project3D(Math.cos(a2) * rIn, yIn, Math.sin(a2) * rIn, pitch, camX, camY);
+
+              if (!pStart || !pCtrl1 || !pTip || !pCtrl2 || !pEnd) continue;
+              ctx.beginPath();
+              ctx.moveTo(pStart.sx, pStart.sy);
+              ctx.quadraticCurveTo(pCtrl1.sx, pCtrl1.sy, pTip.sx, pTip.sy);
+              ctx.quadraticCurveTo(pCtrl2.sx, pCtrl2.sy, pEnd.sx, pEnd.sy);
+              ctx.fillStyle = fillCol;
+              ctx.fill();
+              ctx.strokeStyle = strokeCol;
+              ctx.lineWidth = 1.25;
+              ctx.stroke();
+            }
+          }
+
+          // 2nd Avarana: 16-Petal Lotus (Sarvashaparipuraka) -> Scriptural Lotus Pink
+          drawLotusRing(16, 1.16, 1.40, -0.02, -0.12, yRot, 'rgba(244, 114, 182, 0.96)', 'rgba(244, 114, 182, 0.24)');
+          // 3rd Avarana: 8-Petal Lotus (Sarvasamkshobhana) -> Scriptural Bandhuka Scarlet-Red
+          drawLotusRing(8,  R_INNER, 1.16, 0.12, -0.01, yRot + Math.PI / 8, 'rgba(248, 113, 113, 0.98)', 'rgba(239, 68, 68, 0.28)');
+
+          // 4. Navachakra: 9 High-Elevation Sumeru Interlocking Triangles (fast GPU-friendly glow, zero shadowBlur lag)
+          for (let i = 0; i < SRI_TRIANGLES.length; i++) {
+            const tri = SRI_TRIANGLES[i];
+            const floatY = tri.y + Math.sin(t * 1.15 + i * 0.45) * 0.018;
+            draw3DPolygon(tri.pts, floatY, yRot, 'rgba(255, 200, 85, 0.22)', tri.lw + 4.5, null);
+            draw3DPolygon(tri.pts, floatY, yRot, tri.col, tri.lw + 0.25, tri.fill);
+          }
+
+          // 18 Marma Sthana Sacred Intersections (M1-M18) aligned to tall 3D Sumeru slope
+          for (let m = 0; m < MARMA_NODES.length; m++) {
+            const mx = MARMA_NODES[m][0], mz = MARMA_NODES[m][1];
+            const distFromBindu = Math.hypot(mx, mz - BINDU_Z);
+            const meruY = Math.max(0.18, 0.66 - distFromBindu * 0.52) + Math.sin(t * 1.15 + m * 0.3) * 0.014;
+            const mr = rotY(mx, mz, yRot);
+            const mp = project3D(mr[0], meruY, mr[1], pitch, camX, camY);
+            if (mp) {
+              ctx.fillStyle = 'rgba(255, 250, 220, 0.92)';
+              ctx.beginPath();
+              ctx.arc(mp.sx, mp.sy, Math.max(1.3, mp.scale * 0.013), 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          // 5D Prana Shockwave Rings rising along Sumeru
+          for (let i = shockwaves.length - 1; i >= 0; i--) {
+            const sw = shockwaves[i];
+            sw.r += 0.055;
+            sw.life -= 0.022;
+            if (sw.life <= 0) {
+              shockwaves.splice(i, 1);
+              continue;
+            }
+            draw3DCircle(sw.r, 0.16 + (1 - sw.life) * 0.55, 'rgba(255, 232, 165, ' + (sw.life * 0.68) + ')', 1.6 * sw.life);
+          }
+
+          // 5. Central Bindu Crown Peak at y = BINDU_Y (0.84) + Vertical Brahma-Nadi Light Pillar
+          const nowMs = now || performance.now();
+          const bState = getBreathState(nowMs);
+          const pState = getPulseFactor(nowMs);
+          if (bState.active) {
+            const hudTxt = document.getElementById('breathHudText');
+            if (hudTxt) hudTxt.textContent = '🌬️ ' + bState.label + ' · ' + bState.rem + 's';
+          } else if (state.pulseOn) {
+            const hudTxt = document.getElementById('breathHudText');
+            if (hudTxt) hudTxt.textContent = '💓 पल्स लय';
+          }
+          const breathScale = bState.active ? bState.scale : (1 + Math.sin(t * 1.45) * 0.065);
+          const breath = breathScale * pState.boost * coreBoost;
+
+          const baseCenterP = project3D(binduWorld[0], -0.32, binduWorld[1], pitch, camX, camY);
+          if (binduProj && baseCenterP) {
+            // Vertical Sumeru Axis Pillar (मेरु दंड ज्योति-स्तंभ)
+            const pilGrad = ctx.createLinearGradient(baseCenterP.sx, baseCenterP.sy, binduProj.sx, binduProj.sy);
+            pilGrad.addColorStop(0, 'rgba(232, 162, 58, 0.05)');
+            pilGrad.addColorStop(0.6, 'rgba(255, 220, 130, 0.32)');
+            pilGrad.addColorStop(1, 'rgba(255, 252, 235, 0.85)');
+            ctx.strokeStyle = pilGrad;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(baseCenterP.sx, baseCenterP.sy);
+            ctx.lineTo(binduProj.sx, binduProj.sy);
+            ctx.stroke();
+          }
+
+          if (binduProj) {
+            const glowR = Math.max(8, binduProj.scale * 0.92 * breath);
+            const aura = ctx.createRadialGradient(binduProj.sx, binduProj.sy, 0, binduProj.sx, binduProj.sy, glowR);
+            aura.addColorStop(0, 'rgba(255, 241, 242, 0.98)');
+            aura.addColorStop(0.18, 'rgba(251, 113, 133, 0.82)');
+            aura.addColorStop(0.48, 'rgba(225, 29, 72, 0.32)');
+            aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = aura;
+            ctx.beginPath();
+            ctx.arc(binduProj.sx, binduProj.sy, glowR, 0, Math.PI * 2);
+            ctx.fill();
+
+            const sphereR = Math.max(5.5, binduProj.scale * 0.11 * breath);
+            const sph = ctx.createRadialGradient(
+              binduProj.sx - sphereR * 0.3,
+              binduProj.sy - sphereR * 0.3,
+              Math.max(0.5, sphereR * 0.08),
+              binduProj.sx,
+              binduProj.sy,
+              sphereR
+            );
+            sph.addColorStop(0, '#FFF1F2');
+            sph.addColorStop(0.42, '#FB7185');
+            sph.addColorStop(1, '#E11D48');
+            ctx.fillStyle = sph;
+            ctx.beginPath();
+            ctx.arc(binduProj.sx, binduProj.sy, sphereR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 6. 108 Mala Beads + Tall Crowned Sumeru Bead orbiting outside Bhupura
+          const projectedBeads = [];
+          for (let i = 0; i < TOTAL; i++) {
+            const a = -(i / TOTAL) * Math.PI * 2 - Math.PI / 2 + bRot;
+            const bx = Math.cos(a) * 2.86;
+            const bz = Math.sin(a) * 2.86;
+            const isSumeru = i === TOTAL - 1;
+            const by = isSumeru ? -0.16 : -0.32;
+            const p = project3D(bx, by, bz, pitch, camX, camY);
+            if (p) projectedBeads.push({ idx: i, p: p, bx: bx, bz: bz });
+          }
+          projectedBeads.sort(function (a, b) { return b.p.depth - a.p.depth; });
+
+          ctx.globalCompositeOperation = 'source-over';
+          for (let k = 0; k < projectedBeads.length; k++) {
+            const item = projectedBeads[k];
+            const i = item.idx;
+            const p = item.p;
+            const on = i < count;
+            const latest = i === count - 1;
+            const isSumeru = i === TOTAL - 1;
+            const r = Math.max(2.2, p.scale * 0.028 * (latest ? 1.65 : (isSumeru ? 1.65 : 1)));
+
+            if (on || isSumeru) {
+              const bloomR = Math.max(4, r * (latest ? 4.2 : (isSumeru ? 3.4 : 2.8)));
+              const gKey = latest ? 'latest' : (isSumeru ? 'sumeru' : 'on');
+              const gSpr = getBeadGlowSprite(gKey);
+              ctx.globalCompositeOperation = 'lighter';
+              ctx.drawImage(gSpr, p.sx - bloomR, p.sy - bloomR, bloomR * 2, bloomR * 2);
+              ctx.globalCompositeOperation = 'source-over';
+            }
+
+            ctx.fillStyle = on ? (latest ? '#FFFDF2' : '#F0B84B') : (isSumeru ? '#E8A23A' : 'rgba(72, 58, 38, 0.78)');
+            ctx.beginPath();
+            ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Draw 3D Kalash Crest atop the Sumeru Bead
+            if (isSumeru) {
+              const crestP = project3D(item.bx, -0.02, item.bz, pitch, camX, camY);
+              if (crestP) {
+                ctx.fillStyle = '#FFF3C4';
+                ctx.beginPath();
+                ctx.arc(crestP.sx, crestP.sy, r * 0.58, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+          }
+
+          // 7. Particle Bursts
+          ctx.globalCompositeOperation = 'lighter';
+          for (let i = bursts.length - 1; i >= 0; i--) {
+            const b = bursts[i];
+            b.x += b.vx; b.y += b.vy; b.z += b.vz;
+            b.life -= 0.017;
+            if (b.life <= 0) {
+              bursts.splice(i, 1);
+              continue;
+            }
+            const p = project3D(b.x, b.y + 0.35, b.z, pitch, camX, camY);
+            if (p) {
+              ctx.fillStyle = b.gold
+                ? 'rgba(255, 235, 155, ' + b.life + ')'
+                : 'rgba(244, 114, 182, ' + b.life + ')';
+              ctx.beginPath();
+              ctx.arc(p.sx, p.sy, Math.max(1.3, p.scale * 0.02 * b.life), 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        } catch (err) {}
+      }
+
+      function startEngine() {
+        resizeCanvas();
+        if (animId) cancelAnimationFrame(animId);
+        animId = requestAnimationFrame(animateFrame);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('load', startEngine);
+      startEngine();
+    })();
+  </script>
+</body>
+</html>
